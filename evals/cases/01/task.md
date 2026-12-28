@@ -1,4 +1,4 @@
-Review the catalog upgrade in `subject.py`.
+Review the proposed catalog upgrade in `subject.py`. It has not shipped.
 
 `start` runs on every launch with exclusive access to SQLite. A new store
 starts empty. An older store has a `revisions` table with the schema shown

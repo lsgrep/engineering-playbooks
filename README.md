@@ -34,7 +34,7 @@ The installer links the skill directory into Claude Code and Codex. Keep the che
 
 ### Compare review methods
 
-The [evaluation suite](evals/README.md) provides Python fixtures, clean controls, a grading rubric and a scorer. Compare a generic prompt, a structured prompt, the original skill and the revised skill under the same conditions. Fixture tests verify the answer key. Reviewer performance requires actual reviews.
+The [evaluation suite](evals/README.md) includes 12 synthetic cases, a grading rubric and a scorer. Compare a generic prompt, a structured prompt, the original skill and the revised skill under the same conditions. In the [first pilot](evals/results/pilot.md), all four methods found all six defects in the development cases. The sample was too small to establish a winner.
 
 ### Contribute
 

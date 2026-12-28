@@ -96,6 +96,21 @@ class PacketsTest(unittest.TestCase):
                 self.assertEqual(result["reviews"], 2 * len(cases))
                 self.assertEqual(result["recall"], 0)
 
+    def test_splits_cover_all_cases_and_keys_are_consistent(self):
+        answers = run.load(run.HERE / "answers.json")
+        self.assertEqual(set(answers), {p.name for p in (run.HERE / "cases").iterdir() if p.is_dir()})
+        self.assertEqual({v["split"] for v in answers.values()}, {"dev", "paired", "holdout"})
+        for case, details in answers.items():
+            with self.subTest(case=case):
+                files = run.HERE / "cases" / case
+                for name in ("task.md", "subject.py"):
+                    self.assertTrue((files / name).read_text().strip())
+                findings = details["findings"]
+                self.assertEqual(len(findings), len({f["id"] for f in findings}))
+                for finding in findings:
+                    self.assertIn(finding["severity"], ("P0", "P1", "P2", "P3"))
+                    self.assertTrue(finding["description"] and finding["evidence"])
+
     def test_prevent_writes_to_repo(self):
         with self.assertRaises(ValueError):
             run.prepare(run.ROOT / "trial", "dev", 1)

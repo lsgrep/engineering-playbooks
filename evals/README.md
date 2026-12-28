@@ -2,6 +2,8 @@
 
 Can the skill find defects that a short prompt misses without raising more false alarms? Each case gives a reviewer a small Python implementation and its contract. Some implementations satisfy the contract. The answer key and executable checks stay with the evaluator.
 
+Read the [pilot results and limitations](results/pilot.md) or run a comparison below.
+
 The runner prepares packets and scores human grades. It makes no model calls. Use Python 3.11+ and a Git checkout containing [the original skill and playbook](https://github.com/lsgrep/engineering-playbooks/tree/677e169ce4d411f27d6f6b6ac118168210fb624c). A shallow clone may need `git fetch --unshallow origin`.
 
 ## 1. Prepare the comparison
