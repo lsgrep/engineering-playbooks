@@ -7,7 +7,7 @@ A guide for engineers and coding agents reviewing a change. Start with a promise
 [Read the playbook](playbooks/engineering-review-lenses.md) · [Use the agent skill](skills/engineering-review-lenses/SKILL.md) · [Run the examples](examples/README.md) · [Evaluate a reviewer](evals/README.md)
 
 <!-- catalog:start -->
-The [catalog](skills/engineering-review-lenses/SKILL.md#59-lenses-in-playbook-order) covers 59 lenses in 10 categories. Each entry includes a question, a failure example, a probe, a possible false alarm and a decision rule.
+The [catalog](skills/engineering-review-lenses/SKILL.md#60-lenses-in-playbook-order) covers 60 lenses in 10 categories. Each entry includes a question, a failure example, a probe, a possible false alarm and a decision rule.
 <!-- catalog:end -->
 
 ### Try a review

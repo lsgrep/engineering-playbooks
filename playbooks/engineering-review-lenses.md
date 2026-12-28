@@ -2,7 +2,7 @@
 
 A migration starts successfully on an empty database. Does it still start on a customer's oldest supported database, and can they read yesterday's work? Start with the promise that matters to the user. Pick a lens that could expose a violation and one that could explain why the current design is correct.
 
-[Review modes](#review-modes) · [Evidence and severity](#evidence-and-severity) · [Pick by symptom](#pick-by-symptom) · [Tradeoffs](#11-when-lenses-disagree) · [Worked example](#12-worked-example) · [Prompts](#13-ready-to-use-prompt-recipes)
+[Review modes](#review-modes) · [Evidence and severity](#evidence-and-severity) · [Triage priority](#triage-priority) · [Pick by symptom](#pick-by-symptom) · [Tradeoffs](#11-when-lenses-disagree) · [Worked example](#12-worked-example) · [Prompts](#13-ready-to-use-prompt-recipes)
 
 ## How to Use It
 
@@ -19,10 +19,10 @@ Pick the row that matches the decision. These are starting points. A migration i
 
 | Mode | Scope and starting lenses | Evidence to finish |
 |---|---|---|
-| Pull request | Changed paths and callers · Near-Miss Pass, Interleavings | A before/after trace or reproducer for each introduced regression, or the cases checked and remaining gaps |
+| Pull request | Changed paths, callers and added weight · Proportional Weight, Near-Miss Pass, Interleavings | A before/after trace or reproducer for each regression or unjustified bloat, or the cases checked and remaining gaps |
 | Architecture | One subsystem and its boundaries · Change Coupling, Single Source of Truth | Trace one change or conflicting write through the owners and compare a feasible alternative |
 | Performance | Workload and latency or cost objective · Critical Path, USE Method | Comparable runs against a baseline, or the precise measurement needed before tuning |
-| Simplification | One removal or untangling candidate · Delete-First, Simple vs. Easy, Chesterton's Fence | Show that normal, failure and compatibility behavior survive removal or separation, or identify the dependency that blocks it |
+| Simplification | One removal or untangling candidate · Delete-First, Simple vs. Easy, Proportional Weight, Chesterton's Fence | Show that normal, failure and compatibility behavior survive removal or separation, or identify the dependency that blocks it |
 | Reliability | One lifecycle and its external effects · Adversarial Pre-Mortem, Idempotency | Trace interruption, cancellation, resource cleanup and replay through recovery |
 | Migration | Supported versions and stored data · Mixed-Version Window, Hyrum's Law | Check an upgrade with old data, restart, and the supported rollback path for meaning as well as readability |
 | Design | Expensive commitments in the proposal · Requirement Provenance, Cheapest Disproof | Identify the assumption that would reverse the decision and a test with a pass criterion |
@@ -32,16 +32,27 @@ Pick the row that matches the decision. These are starting points. A migration i
 
 **Evidence describes how you know.** Use *Measured* for a result you observed yourself and include a reproducible command or experiment. Use *Traced* for a reachable path supported by specific lines, calls or design clauses. Use *Suspected* for a missing link and name the check that would settle it. Put suspicions under open questions, with potential impact if useful.
 
-**Severity describes the consequence.** Consider who is exposed, how often the trigger occurs, how long harm lasts and whether recovery is possible. Use the project's own scale when provided.
+**Severity describes the consequence once the change runs or locks in a boundary.** Consider who is exposed, how often the trigger occurs, how long harm lasts and whether recovery or deletion is possible. Because code is cheap to generate and expensive to verify, operate and delete, unjustified complexity and careless bloat are high-severity defects rather than style preferences. Use the project's own scale when provided.
 
 | Priority | Consequence | Example |
 |---|---|---|
-| P0 · Critical | Immediate intervention needed to contain catastrophic or irreversible harm | Active deletion of the only copy of customer data |
-| P1 · High | Material correctness, availability or user impact | A supported upgrade loses history or blocks startup |
-| P2 · Medium | Bounded disruption, cost or maintenance burden | A duplicate retry exhausts a worker's budget until the next cycle |
-| P3 · Low | Small, local impact with an inexpensive workaround | An inaccurate diagnostic sends an operator to a second log |
+| P0 · Critical | Irreversible harm, security breach or permanent one-way lock-in of accidental complexity | Deleting the only copy of customer data, leaking tenant authority, or freezing bloated scaffolding into a public schema or wire protocol |
+| P1 · High | Material correctness or availability failure, or careless bloat where a far simpler design meets the contract | A supported upgrade loses history or blocks startup, or a change ships 500 lines of speculative wrappers, dead fallbacks and braided state for a 40-line requirement |
+| P2 · Medium | Bounded disruption, excess runtime cost or contained local debt behind a reversible boundary | A duplicate retry exhausts a worker's budget until the next cycle, or localized coupling inside one private module |
+| P3 · Low | Small, local friction with an inexpensive workaround | An inaccurate diagnostic sends an operator to a second log, or a single redundant SQL keyword |
 
 **Report the consequence first.** Give the priority, evidence grade and location. Describe the trigger, mechanism, affected users, strongest counterargument, smallest safe intervention and verification step. Quantify only what the evidence supports. For estimates, give units, assumptions and a condition that would invalidate the model. If no finding survives, state the scope, controls and untested paths. A clean review can be short.
+
+### Triage priority
+
+Check gates in order under time pressure. Do not spend review budget tuning concurrency, retries or caching inside scaffolding that should not exist.
+
+| Gate | Typical priority | Focus and lenses |
+|---|---|---|
+| 1 · Premise & Simplicity | P0–P1 | **Should this code exist in this shape?** Requirement Provenance · Inversion / Delete-First · Proportional Weight · Simple vs. Easy · Gall's Law · Could This Be Data? · Deep Modules vs. Shallow Wrappers · Local Reasoning · One-Way vs. Two-Way Doors |
+| 2 · Irreversible Harm & Trust | P0–P1 | **Can it lose data, leak authority or poison rollout?** Ruin & Restore · Confused Deputy · Lethal Trifecta · Transitive Trust · Stolen Key Drill · Toxic Data · Mixed-Version Window · Hyrum's Law · Data Is a Deploy · Adversarial Pre-Mortem · Interleavings |
+| 3 · Correctness, Lifecycles & Verification | P1–P2 | **Does it honor contracts under faults, cancellation and replay?** Resource Lifecycle & Cancellation · Honest Names & Units · Parse, Don't Validate & Error Semantics · Hidden Mutation, Time & Order Coupling · Behavioral Substitutability · Make Illegal States Unrepresentable · Chesterton's Fence · Idempotency · Single Source of Truth · End-to-End Argument · Metastable Failure · Backpressure · Static Stability · Near-Miss Pass · Gray Failure · Goodhart's Law · Explain One Row · Cheapest Disproof · Independent Judge · Compounding Error · Ironies of Automation |
+| 4 · Efficiency, Scale & Operations | P2–P3 *(P1 at scale knees)* | **What does it cost to run, scale and maintain?** Change Coupling · Essential vs. Accidental Complexity · Scale Stress Test · Data Gravity · Critical Path · Little's Law · Utilization Knee · USE Method · Tail Latency & Skew · Work Amplification · Mechanical Sympathy · Cold-Start Overhead · Unit Economics · Carrying Cost · Day-2 Operability · Blast Radius · Context Economics · Could This Be Code? · Scaffold Half-Life |
 
 ### Pick by symptom
 
@@ -59,6 +70,7 @@ Pick the row that matches the decision. These are starting points. A migration i
 | Recovery took longer than the fault | Metastable Failure (§6), Static Stability (§6), Ruin & Restore (§6) |
 | Every change touches five repos | Change Coupling (§1), Single Source of Truth (§3), Data Gravity (§1) |
 | Nobody dares to touch it | Chesterton's Fence (§1), 3 AM Incident Test (§5), Local Reasoning (§2) |
+| A change ships 500 lines for a 40-line job | Proportional Weight (§2), Delete-First (§1), Simple vs. Easy (§2) |
 | A small change feels tangled or magical | Simple vs. Easy (§2), Local Reasoning (§2), Deep Modules vs. Shallow Wrappers (§2) |
 | A caller misread a field, unit, or error | Honest Names & Units (§2), Parse, Don't Validate & Error Semantics (§2), Behavioral Substitutability (§2) |
 | Rules sprawl across `if/else` or YAML | Could This Be Data? (§2), Simple vs. Easy (§2), Make Illegal States Unrepresentable (§1) |
@@ -134,6 +146,13 @@ Pick the row that matches the decision. These are starting points. A migration i
 ---
 
 ## 2. Software Design & Simplicity Lenses
+
+### Proportional Weight *(Generated Bloat & Defensive Ceremony)*
+- **Core Question** Does every layer, branch and fallback in this change earn its carrying cost against the smallest direct solution?
+- **What it catches** Unrequested abstractions, single-caller factories and config knobs, speculative compatibility shims on brand-new code, `try/except` blocks that swallow impossible states into silent defaults, and 500 lines of generated ceremony doing a 40-line job.
+- **Probe** Sketch the most direct implementation that satisfies only the cited callers and contract. List every extra class, option and fallback in the proposal and ask which concrete test or caller breaks when it disappears.
+- **False positives** Regulated, untrusted or cross-version boundaries can require explicit handling for rare error states that look verbose in isolation.
+- **Decision rule** Flag unjustified bloat as P1—or P0 when frozen into a public API, stored schema or wire format—whenever a direct design satisfies the contract with materially fewer states and branches.
 
 ### Simple vs. Easy *(Rich Hickey)*
 - **Core Question** Did we pick what was fastest to type or most familiar at the cost of braiding independent decisions together?
@@ -582,7 +601,7 @@ Start with the decision. Add a [review mode](#review-modes) when helpful.
 
 | Goal | Prompt |
 |---|---|
-| Pull request | Compare base and head. Which changed path can break a caller's contract? Try a near miss in isolation and report only introduced regressions. |
+| Pull request | First check whether the added weight is justified or can collapse into a direct change. Then compare base and head on changed paths, try a near miss in isolation and report introduced regressions or P0/P1 bloat. |
 | Architecture | Trace one policy change across owners and one conflicting write. Where would moving a decision prevent repeated changes or conflicting state? |
 | Simplification | Try bypassing this stage in a scratch run. What behavior changes on a replay, restart or old input? Identify the strongest reason to keep it. |
 | Reliability | Trace cancellation between each durable effect and its acknowledgement. Check resource ownership, retries and how a stuck operation can finish. |
