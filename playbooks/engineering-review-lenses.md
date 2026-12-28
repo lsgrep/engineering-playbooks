@@ -11,7 +11,7 @@ A migration starts successfully on an empty database. Does it still start on a c
 3. **Choose a small number of lenses.** Start with one or two that address the riskiest assumption. Read their core questions and failure examples. Use a [counterargument](#11-when-lenses-disagree) or the false positive in the entry to challenge your explanation.
 4. **Run the cheapest discriminating probe.** Record the input, environment, expected result and observation. Prefer read-only checks. Use synthetic data and isolated copies for mutations. Get permission before disruptive tests in shared environments. If a probe is unsafe or unavailable, trace the path or describe the missing evidence.
 5. **Check both directions.** Can the probe catch a known failure? Does the suspected failure disappear when a guard is present? Try the strongest alternative explanation. A probe that misses its control leaves the question open.
-6. **Make the decision.** Apply the lens's decision rule. Rank concrete consequences, merge duplicate causes and propose the smallest change that preserves the contract. Include a regression check. Stop once the decision is supported or name the missing evidence that would change it.
+6. **Make the decision.** Apply the lens's decision rule. Rank concrete consequences, merge duplicate causes and propose the most compact design that preserves the contract—collapsing generated bloat rather than layering patches onto it. Include a regression check. Stop once the decision is supported or name the missing evidence that would change it.
 
 ### Review modes
 
@@ -32,27 +32,27 @@ Pick the row that matches the decision. These are starting points. A migration i
 
 **Evidence describes how you know.** Use *Measured* for a result you observed yourself and include a reproducible command or experiment. Use *Traced* for a reachable path supported by specific lines, calls or design clauses. Use *Suspected* for a missing link and name the check that would settle it. Put suspicions under open questions, with potential impact if useful.
 
-**Severity describes the consequence once the change runs or locks in a boundary.** Consider who is exposed, how often the trigger occurs, how long harm lasts and whether recovery or deletion is possible. Because code is cheap to generate and expensive to verify, operate and delete, unjustified complexity and careless bloat are high-severity defects rather than style preferences. Use the project's own scale when provided.
+**Severity reflects an agent-generated world.** Agents produce code at near-zero cost, while human comprehension, context windows and production recovery remain finite—and agents copy whatever bloat already sits in the repository. Do not rate unnecessary wrappers, speculative flags or tangled abstractions as low-priority cleanup just because rewriting used to take human typing time. Consider who is exposed, whether boundaries are reversible and how much needless weight enters the codebase. Use the project's own scale when provided.
 
 | Priority | Consequence | Example |
 |---|---|---|
-| P0 · Critical | Irreversible harm, security breach or permanent one-way lock-in of accidental complexity | Deleting the only copy of customer data, leaking tenant authority, or freezing bloated scaffolding into a public schema or wire protocol |
-| P1 · High | Material correctness or availability failure, or careless bloat where a far simpler design meets the contract | A supported upgrade loses history or blocks startup, or a change ships 500 lines of speculative wrappers, dead fallbacks and braided state for a 40-line requirement |
-| P2 · Medium | Bounded disruption, excess runtime cost or contained local debt behind a reversible boundary | A duplicate retry exhausts a worker's budget until the next cycle, or localized coupling inside one private module |
-| P3 · Low | Small, local friction with an inexpensive workaround | An inaccurate diagnostic sends an operator to a second log, or a single redundant SQL keyword |
+| P0 · Critical | Irreversible harm, security breach or permanent one-way lock-in of accidental complexity | Deleting the only copy of customer data, leaking tenant authority, or freezing bloated scaffolding into a public API, stored schema or wire protocol |
+| P1 · High | Material correctness or availability failure, or non-compact code (even in private modules) where a direct implementation meets the contract | A supported upgrade loses history, or an agent generates 400 lines of wrappers, config knobs, dead fallbacks and braided state for a 30-line job |
+| P2 · Medium | Bounded runtime, latency or metered-call waste in code that is already compact and contract-sound | A duplicate retry exhausts a per-message network budget, or an uncached batch lookup incurs a small surcharge |
+| P3 · Low | Micro-level polish on already-compact code with an inexpensive workaround | An imprecise log message sends an operator to a second file, or a single redundant `DISTINCT` on a primary key |
 
-**Report the consequence first.** Give the priority, evidence grade and location. Describe the trigger, mechanism, affected users, strongest counterargument, smallest safe intervention and verification step. Quantify only what the evidence supports. For estimates, give units, assumptions and a condition that would invalidate the model. If no finding survives, state the scope, controls and untested paths. A clean review can be short.
+**Report the consequence first.** Give the priority, evidence grade and location. Describe the trigger, mechanism, affected users, strongest counterargument, most compact safe fix and verification step. Quantify only what the evidence supports. For estimates, give units, assumptions and a condition that would invalidate the model. If no finding survives, state the scope, controls and untested paths. A clean review can be short.
 
 ### Triage priority
 
-Check gates in order under time pressure. Do not spend review budget tuning concurrency, retries or caching inside scaffolding that should not exist.
+Check gates in order. Never spend review budget tuning retries, concurrency or caching inside generated scaffolding that should be deleted or collapsed first.
 
 | Gate | Typical priority | Focus and lenses |
 |---|---|---|
-| 1 · Premise & Simplicity | P0–P1 | **Should this code exist in this shape?** Requirement Provenance · Inversion / Delete-First · Proportional Weight · Simple vs. Easy · Gall's Law · Could This Be Data? · Deep Modules vs. Shallow Wrappers · Local Reasoning · One-Way vs. Two-Way Doors |
+| 1 · Compactness & Premise | P0–P1 | **Should this exist, and is it as compact as the contract allows?** Proportional Weight · Inversion / Delete-First · Simple vs. Easy · Essential vs. Accidental Complexity · Requirement Provenance · Gall's Law · Could This Be Data? · Could This Be Code? · Deep Modules vs. Shallow Wrappers · Local Reasoning · Change Coupling · Scaffold Half-Life · Context Economics · One-Way vs. Two-Way Doors |
 | 2 · Irreversible Harm & Trust | P0–P1 | **Can it lose data, leak authority or poison rollout?** Ruin & Restore · Confused Deputy · Lethal Trifecta · Transitive Trust · Stolen Key Drill · Toxic Data · Mixed-Version Window · Hyrum's Law · Data Is a Deploy · Adversarial Pre-Mortem · Interleavings |
-| 3 · Correctness, Lifecycles & Verification | P1–P2 | **Does it honor contracts under faults, cancellation and replay?** Resource Lifecycle & Cancellation · Honest Names & Units · Parse, Don't Validate & Error Semantics · Hidden Mutation, Time & Order Coupling · Behavioral Substitutability · Make Illegal States Unrepresentable · Chesterton's Fence · Idempotency · Single Source of Truth · End-to-End Argument · Metastable Failure · Backpressure · Static Stability · Near-Miss Pass · Gray Failure · Goodhart's Law · Explain One Row · Cheapest Disproof · Independent Judge · Compounding Error · Ironies of Automation |
-| 4 · Efficiency, Scale & Operations | P2–P3 *(P1 at scale knees)* | **What does it cost to run, scale and maintain?** Change Coupling · Essential vs. Accidental Complexity · Scale Stress Test · Data Gravity · Critical Path · Little's Law · Utilization Knee · USE Method · Tail Latency & Skew · Work Amplification · Mechanical Sympathy · Cold-Start Overhead · Unit Economics · Carrying Cost · Day-2 Operability · Blast Radius · Context Economics · Could This Be Code? · Scaffold Half-Life |
+| 3 · Contracts, Lifecycles & Verification | P1–P2 | **Does compact code hold under faults, cancellation and replay?** Resource Lifecycle & Cancellation · Honest Names & Units · Parse, Don't Validate & Error Semantics · Hidden Mutation, Time & Order Coupling · Behavioral Substitutability · Make Illegal States Unrepresentable · Chesterton's Fence · Idempotency · Single Source of Truth · End-to-End Argument · Metastable Failure · Backpressure · Static Stability · Near-Miss Pass · Gray Failure · Goodhart's Law · Explain One Row · Cheapest Disproof · Independent Judge · Compounding Error · Ironies of Automation |
+| 4 · Runtime Throughput, Scale & Ops | P2–P3 *(P1 at scale knees)* | **Once compact and correct, where do resources saturate or bills climb?** Scale Stress Test · Data Gravity · Critical Path · Little's Law · Utilization Knee · USE Method · Tail Latency & Skew · Work Amplification · Mechanical Sympathy · Cold-Start Overhead · Unit Economics · Carrying Cost · Day-2 Operability · Blast Radius |
 
 ### Pick by symptom
 
@@ -286,7 +286,7 @@ Check gates in order under time pressure. Do not spend review budget tuning conc
 - **What it catches** Sequential group execution (concurrency capped at 1 or missing fair scheduling), static per-worker write rate splitting that never redistributes idle quota, and low hard-coded parallelism caps.
 - **Probe** Draw a run as a dependency graph. Set one stage's duration to zero and recompute the longest path with other durations and dependencies fixed.
 - **False positives** Another branch can become critical. Removing a stage can also change contention and downstream work.
-- **Decision rule** Use the reduction as a bound for that fixed graph. Validate the proposed speedup on the whole job before committing effort.
+- **Decision rule** Use the reduction as a bound for that fixed graph. Validate the proposed speedup on the whole job before adding concurrency or machinery that makes the code less compact.
 
 ### Little's Law & Pipeline Concurrency *(`L = λW`)*
 - **Core Question** Are we CPU-bound, network-bound, disk-bound, or **concurrency-starved** waiting on synchronous RTTs?
@@ -332,7 +332,7 @@ Check gates in order under time pressure. Do not spend review budget tuning conc
 - **What it catches** 4× egress + 4× Spark shuffles for <5% deltas, or expensive full-table scans during reconciliation.
 - **Probe** Attribute compute, storage and transfer costs for a defined period to useful outputs in that period. Separate fixed from avoidable costs. For zero outputs report absolute cost.
 - **False positives** A small delta can drive cost per changed row up even when total cost falls. Reconciliation may deliver value without writing any rows.
-- **Decision rule** Recommend a change only when avoidable spend exceeds implementation and recurring cost over a stated horizon with the same guarantees.
+- **Decision rule** Recommend an optimization only when avoidable spend justifies any added operational or structural weight over a stated horizon with the same guarantees.
 
 ### Day-2 / On-Call Operability *("3 AM Incident Test")*
 - **Core Question** When this pages an on-call engineer who didn't write it, how many repos, flags, and hidden invariants must they hold in their head to recover safely without data loss?
@@ -351,7 +351,7 @@ Check gates in order under time pressure. Do not spend review budget tuning conc
 ### Carrying Cost & Innovation Tokens *(Dan McKinley)*
 - **Core Question** What does this cost every month if nobody adds a feature, and does owning it set us apart?
 - **What it catches** A homemade scheduler, queue, or diff engine next to a managed one, a fork that must be rebased on every release, or a cluster that only one person can upgrade. McKinley's rule of thumb is that a company gets [about three innovation tokens](https://mcfunley.com/choose-boring-technology).
-- **Probe** Count maintenance hours, incidents and upgrades over a representative period. Compare with a managed alternative including migration, support, exit costs and other work the team must defer.
+- **Probe** Agents make custom schedulers, queues and DSLs trivial to generate on day one and no cheaper to operate on day two. Count incidents, upgrades, state migrations and context overhead over a representative period against a standard or managed alternative, including exit costs.
 - **False positives** An apparently expensive component may buy a capability or a recovery guarantee the alternative lacks.
 - **Decision rule** Replace it if the alternative meets the same requirements and the saving justifies migration risk within the planning horizon.
 
@@ -587,7 +587,7 @@ Suppose an update commits a new profile, deletes its cache entry, then confirms 
 
 A's own response is allowed to be old. C's response breaks the guarantee. If the cache already rejects writes based on an earlier generation, step 3 may be impossible. Check its implementation. A version comparison against an empty slot alone would still accept version 1.
 
-**Smallest intervention to test.** If the cache supports it, read a generation on a miss and conditionally fill only while that generation is unchanged. Invalidation must advance the generation atomically and preserve it across missing entries. Use a barrier to force the sequence above and assert what C reads. Also check an ordinary fill.
+**Most compact fix to test.** If the cache is needed and supports generations, read a generation on a miss and conditionally fill only while that generation is unchanged. Invalidation must advance the generation atomically and preserve it across missing entries. Use a barrier to force the sequence above and assert what C reads. Also check an ordinary fill.
 
 **Open question · Suspected overload.** A cold cache can cause up to three attempts per request. To test whether retries sustain an outage, compare useful completions and queue depth after a simulated restart with retries enabled and capped.
 
@@ -617,6 +617,6 @@ Start with the decision. Add a [review mode](#review-modes) when helpful.
 
 **Shared reporting instruction**
 
-> Lead with user impact. For each finding give severity, evidence grade, location, trigger, mechanism, a plausible counterargument and the smallest safe fix with a verification step. Separate unresolved hypotheses. If nothing survives scrutiny, summarize the scope and limitations.
+> Lead with user and codebase impact. For each finding give severity, evidence grade, location, trigger, mechanism, a plausible counterargument and the most compact safe fix (collapsing bloat rather than patching around it) with a verification step. Separate unresolved hypotheses. If nothing survives scrutiny, summarize the scope and limitations.
 
 **With several reviewers**, have each inspect the evidence independently. Merge duplicate mechanisms. Prioritize by consequence and exposure, regardless of how many reviewers agree. Ask someone to reproduce or disprove the most consequential finding.

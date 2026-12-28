@@ -1,6 +1,6 @@
 # Engineering Playbooks
 
-A guide for engineers and coding agents reviewing a change. Start with a promise the system makes, try to break it, then check the strongest reason your finding could be wrong.
+A guide for engineers and coding agents reviewing a change. Agents generate code at near-zero cost, making comprehension, verification and operation the bottleneck: demand a compact implementation alongside a sound contract. Cut anything that does not earn its weight, try to break what remains, then check the strongest reason your finding could be wrong.
 
 ## Engineering review lenses
 
@@ -20,7 +20,7 @@ python3 examples/test_decisions.py -v
 
 For your own change, choose a [review mode](playbooks/engineering-review-lenses.md#review-modes) or [start from a symptom](playbooks/engineering-review-lenses.md#pick-by-symptom). A migration review might start here.
 
-> Compare the old and new readers on the oldest supported data. Check restart and rollback after a new write. Which user-visible guarantee breaks? Show the trigger, evidence, severity and smallest safe fix. Separate unverified concerns.
+> Compare the old and new readers on the oldest supported data. Check restart and rollback after a new write. Which user-visible guarantee breaks? Show the trigger, evidence, severity and most compact safe fix. Separate unverified concerns.
 
 ### Install the skill
 

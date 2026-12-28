@@ -1,12 +1,12 @@
-# Six review decisions
+# Seven review decisions
 
-Run the first three examples from the repository root with Python 3 and its standard library.
+Run the first four examples from the repository root with Python 3 and its standard library.
 
 ```sh
 python3 examples/test_decisions.py -v
 ```
 
-The [upgrade](#preserve-history-on-upgrade), [simplification](#remove-a-redundant-clause) and [agent check](#report-no-finding) use synthetic inputs. The remaining examples walk through hypothetical decisions about [redundancy](#keep-a-second-copy), [recovery](#budget-for-recovery) and [product requirements](#ask-which-day-counts).
+The [upgrade](#preserve-history-on-upgrade), [generated bloat](#collapse-generated-bloat), [micro-polish](#remove-a-redundant-clause) and [agent check](#report-no-finding) use synthetic inputs. The remaining examples walk through hypothetical decisions about [redundancy](#keep-a-second-copy), [recovery](#budget-for-recovery) and [product requirements](#ask-which-day-counts).
 
 ## Preserve history on upgrade
 
@@ -20,6 +20,14 @@ The [upgrade](#preserve-history-on-upgrade), [simplification](#remove-a-redundan
 | Reports exist without approvals | Upgrade completes and the reports table disappears | Reports survive two runs |
 
 **Decision.** Remove the drops. Reordering them to drop approvals first would make both upgrades complete and lose history. Reconsider cleanup once a replacement reader can retrieve the same historical records from migrated data. The in-memory test checks stored rows only.
+
+## Collapse generated bloat
+
+**P1 · Measured.** A checkout task asks for a 10% integer-cent fee below $100 and 5% at or above $100, rejecting negative or non-integer amounts. An agent generates a [configurable rule engine](test_decisions.py#L80-L102) with two classes, unused fallback options and a broad `except Exception: return 0`.
+
+A [four-line function](test_decisions.py#L105-L119) produces identical fees across every valid tier while rejecting `-500`, `None`, `"10000"` and `True` (`bool` is an `int` subclass in Python), all of which the generated engine silently prices at `0`.
+
+**Decision.** Replace the generated classes with `fee_cents`. Because code generation is cheap, keeping single-caller scaffolding in a private module is a `P1` defect: it taxes every future reader and context window and hides silent fee waivers behind defensive ceremony.
 
 ## Remove a redundant clause
 

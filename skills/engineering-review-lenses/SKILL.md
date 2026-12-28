@@ -14,7 +14,7 @@ Work read-only by default. Use the [local playbook](playbook.md) beside this fil
 2. **Choose a probe.** Check premise and simplicity first—do not polish scaffolding that should be deleted or collapsed. Pick one or two relevant lenses, read their decision rules in `playbook.md` and identify a plausible reason the apparent defect could be harmless.
 3. **Test the claim.** Check the trigger, mechanism and observable consequence. Use a scratch copy and synthetic inputs for mutations. Keep disruptive checks isolated and authorized. If a probe is unavailable, trace the path and name the missing evidence. Never invent runs or numbers.
 4. **Try to disprove it.** Check for guards, unreachable states and acceptable tradeoffs. Verify that a negative probe catches a known failure where possible. If it misses the control, report the limitation.
-5. **Stop when the decision is supported.** Merge duplicate causes. Rank by harm, reach, likelihood and recoverability. A small regression can matter more than a large refactor. Avoid quotas and votes.
+5. **Stop when the decision is supported.** Merge duplicate causes. Rank by harm, reach, likelihood, recoverability and permanent carrying cost. Collapsing 400 lines of generated bloat into 30 direct lines beats patching around the bloat. Avoid quotas and votes.
 
 ## Choose the scope
 
@@ -31,9 +31,9 @@ Work read-only by default. Use the [local playbook](playbook.md) beside this fil
 
 ## Report
 
-Lead with actionable findings in priority order. For each, give **priority · evidence · consequence**, then the location (`file:line` or design clause), trigger, mechanism, strongest counterargument, smallest safe intervention and verification. Include quantities when supported. For a PR, separate any pre-existing risks from introduced defects.
+Lead with actionable findings in priority order. For each, give **priority · evidence · consequence**, then the location (`file:line` or design clause), trigger, mechanism, strongest counterargument, most compact safe fix and verification. Include quantities when supported. For a PR, separate any pre-existing risks from introduced defects.
 
-- **Severity** follows the project's scale if available. Otherwise use P0 for catastrophic or irreversible harm (including freezing accidental complexity into a one-way public, storage or wire boundary), P1 for material correctness/availability impact or careless bloat where a far simpler design meets the contract, P2 for bounded disruption, cost or contained local debt, P3 for minor local friction.
+- **Severity** follows the project's scale if available. Otherwise use P0 for catastrophic or irreversible harm (including freezing bloated or wrong abstractions into a one-way public, storage or wire boundary), P1 for material correctness/availability impact or non-compact generated code (wrappers, speculative flags, dead fallbacks, tangled state—even in private modules) where a direct implementation satisfies the contract, P2 for bounded runtime/resource waste in already-compact code, P3 for minor micro-polish on compact code.
 - **Evidence** is *Measured* when you ran a reproducible check or *Traced* when the cited path establishes the failure. Put *Suspected* risks under open questions with the check that would settle them.
 - If no finding survives, state what you checked, how you validated it and what remains untested. Omit empty sections.
 
