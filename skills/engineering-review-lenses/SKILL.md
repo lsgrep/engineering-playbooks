@@ -8,7 +8,7 @@ description: >-
 
 # Engineering Review Lenses
 
-Work read-only by default. Use the [local playbook](playbook.md) beside this file as a reference. Read only the entries needed for the decision.
+Work read-only by default. Use the [local playbook](playbook.md) beside this file as a reference (if `playbook.md` contains a relative path string on a checkout without symlinks, open that target). Read only the entries needed for the decision.
 
 1. **Set scope.** Use the requested mode or choose the closest row below. Identify the affected user and one concrete guarantee, including the time or version boundary. Cite a caller, test or requirement. State any assumption.
 2. **Choose a probe.** Start with one or two relevant lenses. Find the corresponding headings in `playbook.md` and read through their decision rules. Identify a plausible reason the apparent defect could be harmless.
@@ -23,7 +23,7 @@ Work read-only by default. Use the [local playbook](playbook.md) beside this fil
 | PR | Near-Miss Pass, Interleavings | What breaks on the changed path compared with the base |
 | Architecture | Change Coupling, Single Source of Truth | Which boundary causes repeated work or conflicts |
 | Performance | Critical Path, USE Method | What limits the representative workload or which baseline is missing |
-| Simplification | Delete-First, Chesterton's Fence | What fails if the candidate disappears, including on recovery |
+| Simplification | Delete-First, Simple vs. Easy, Chesterton's Fence | What fails if removed or un-braided, including on recovery |
 | Reliability | Adversarial Pre-Mortem, Idempotency | Who owns cleanup, replay and recovery after interruption |
 | Migration | Mixed-Version Window, Hyrum's Law | Which supported reads and writes survive upgrade, restart and rollback |
 | Design | Requirement Provenance, Cheapest Disproof | Which experiment could reverse an expensive commitment |
@@ -38,15 +38,16 @@ Lead with actionable findings in priority order. For each, give **priority · ev
 - If no finding survives, state what you checked, how you validated it and what remains untested. Omit empty sections.
 
 <!-- catalog:start -->
-## 49 lenses in playbook order
+## 59 lenses in playbook order
 
 - **1. Architecture & Complexity** Essential vs. Accidental Complexity · Inversion / Delete-First Design · 10× / 100× Scale Stress Test (and 0.1× Shrink Test) · Data Gravity (Push Computation to the Right Boundary) · Make Illegal States Unrepresentable · Requirement Provenance · Chesterton's Fence · Change Coupling
-- **2. Distributed Systems & Correctness** Failure-Mode / Adversarial Pre-Mortem · Idempotency, Replayability & Monotonicity · Single Source of Truth & Split-Brain Audit · Interleavings & Check-Then-Act · End-to-End Argument
-- **3. Performance & Resource Efficiency** Work Amplification / Zero-Waste Ratio · Mechanical Sympathy · Critical Path & Amdahl's Law · Little's Law & Pipeline Concurrency · Tail Latency & Skew Analysis · USE Method · Cold-Start & Control-Plane Overhead · Utilization Knee
-- **4. Economics & Day-2 Operations** Unit Economics · Day-2 / On-Call Operability · Blast Radius & Coupling Audit · Carrying Cost & Innovation Tokens
-- **5. Overload & Recovery** Backpressure & Bounded Queues · Metastable Failure · Static Stability · Ruin & Restore
-- **6. Change & Evolution** One-Way vs. Two-Way Doors · Hyrum's Law · Mixed-Version Window · Data Is a Deploy
-- **7. Security & Trust** Confused Deputy · Stolen Key Drill · Transitive Trust · Toxic Data
-- **8. Evidence & Verification** Cheapest Disproof · Near-Miss Pass · Goodhart's Law · Gray Failure · Explain One Row
-- **9. AI & Agent System** Could This Be Code? · Compounding Error · Independent Judge · Lethal Trifecta · Context Economics · Scaffold Half-Life · Ironies of Automation
+- **2. Software Design & Simplicity** Simple vs. Easy · Honest Names & Units · Deep Modules vs. Shallow Wrappers · Could This Be Data? · Local Reasoning · Gall's Law · Resource Lifecycle & Cancellation · Parse, Don't Validate & Error Semantics · Hidden Mutation, Time & Order Coupling · Behavioral Substitutability
+- **3. Distributed Systems & Correctness** Failure-Mode / Adversarial Pre-Mortem · Idempotency, Replayability & Monotonicity · Single Source of Truth & Split-Brain Audit · Interleavings & Check-Then-Act · End-to-End Argument
+- **4. Performance & Resource Efficiency** Work Amplification / Zero-Waste Ratio · Mechanical Sympathy · Critical Path & Amdahl's Law · Little's Law & Pipeline Concurrency · Tail Latency & Skew Analysis · USE Method · Cold-Start & Control-Plane Overhead · Utilization Knee
+- **5. Economics & Day-2 Operations** Unit Economics · Day-2 / On-Call Operability · Blast Radius & Coupling Audit · Carrying Cost & Innovation Tokens
+- **6. Overload & Recovery** Backpressure & Bounded Queues · Metastable Failure · Static Stability · Ruin & Restore
+- **7. Change & Evolution** One-Way vs. Two-Way Doors · Hyrum's Law · Mixed-Version Window · Data Is a Deploy
+- **8. Security & Trust** Confused Deputy · Stolen Key Drill · Transitive Trust · Toxic Data
+- **9. Evidence & Verification** Cheapest Disproof · Near-Miss Pass · Goodhart's Law · Gray Failure · Explain One Row
+- **10. AI & Agent System** Could This Be Code? · Compounding Error · Independent Judge · Lethal Trifecta · Context Economics · Scaffold Half-Life · Ironies of Automation
 <!-- catalog:end -->
