@@ -9,6 +9,7 @@
 ### <Lens / Mental Model Name> *(<Origin or Attribution>)*
 - **Core Question:** <The single sharp question that interrogates the premise.>
 - **What it catches:** <Concrete failure modes, anti-patterns, or real production examples.>
+- **Probe:** <The cheapest check that turns the question into evidence.>
 
 ---
 
