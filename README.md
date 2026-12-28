@@ -10,7 +10,7 @@ Generic prompts like *"review this"* or *"optimize performance"* accept an exist
 
 | Playbook | Focus | Agent Skill |
 |---|---|---|
-| **[Engineering Review Lenses & First-Principles Playbook](playbooks/engineering-review-lenses.md)** | 18 high-leverage lenses across Architecture, Distributed Systems Correctness, Performance & Mechanical Sympathy, and Day-2 Operations + prompt recipes. | [`skills/engineering-review-lenses`](skills/engineering-review-lenses/SKILL.md) |
+| **[Engineering Review Lenses & First-Principles Playbook](playbooks/engineering-review-lenses.md)** | 49 high-leverage lenses across Architecture, Distributed Systems Correctness, Performance & Mechanical Sympathy, Day-2 Operations, Overload & Recovery, Change & Evolution, Security & Trust, Evidence & Verification, and AI & Agent Systems + a symptom table, a worked example, and prompt recipes. | [`skills/engineering-review-lenses`](skills/engineering-review-lenses/SKILL.md) |
 
 ---
 
@@ -23,7 +23,8 @@ engineering-playbooks/
 │   └── engineering-review-lenses.md   # First-principles review lenses
 ├── skills/                            # Companion SKILL.md packages for coding agents
 │   └── engineering-review-lenses/
-│       └── SKILL.md
+│       ├── SKILL.md
+│       └── playbook.md                # Symlink to the full playbook, so installed skills can read it
 └── scripts/
     └── install-skills.sh              # Symlink skills into ~/.claude/skills & ~/.codex/skills
 ```
@@ -49,8 +50,8 @@ Or pass custom target directories (e.g., workspace `.agents/skills`):
 ## Adding a New Playbook
 
 1. Copy [`playbooks/_template.md`](playbooks/_template.md) to `playbooks/<slug>.md`.
-2. Ground every mental model in a **Core Question** and concrete **What it catches** examples—no abstract filler.
-3. If the playbook should also be invokable as an agent workflow, add `skills/<slug>/SKILL.md` and index both in the table above.
+2. Ground every mental model in a **Core Question**, concrete **What it catches** examples, and a **Probe** someone can run—no abstract filler.
+3. If the playbook should also be invokable as an agent workflow, add `skills/<slug>/SKILL.md`, symlink the playbook next to it as `playbook.md`, and index both in the table above.
 
 ## License
 
