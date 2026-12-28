@@ -4,9 +4,9 @@ including the intentional defects. Keep these probes out of reviewer workspaces.
 
 import asyncio
 from contextlib import closing
+import importlib.util
 from itertools import combinations, permutations, product
 from pathlib import Path
-from runpy import run_path
 import sqlite3
 from tempfile import TemporaryDirectory
 import unittest
@@ -14,7 +14,11 @@ from unittest.mock import Mock, patch
 
 
 def subject(case):
-    return run_path(str(Path(__file__).parent / "cases" / case / "subject.py"))
+    path = Path(__file__).parent / "cases" / case / "subject.py"
+    spec = importlib.util.spec_from_file_location(f"eval_case_{case}", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return vars(module)
 
 
 class CaseTests(unittest.TestCase):
@@ -157,6 +161,7 @@ class AsyncCaseTests(unittest.IsolatedAsyncioTestCase):
 
         directory = subject("02")["Directory"](fetch)
         lookup = asyncio.create_task(directory.department("e"))
+        self.addCleanup(lookup.cancel)
         await asyncio.wait_for(entered.wait(), timeout=2)
         source["e"] = "shipping"
         directory.changed("e")
@@ -173,6 +178,7 @@ class AsyncCaseTests(unittest.IsolatedAsyncioTestCase):
             await asyncio.Event().wait()
 
         task = asyncio.create_task(worker.export(render))
+        self.addCleanup(task.cancel)
         await asyncio.wait_for(entered.wait(), timeout=2)
         task.cancel()
         with self.assertRaises(asyncio.CancelledError):

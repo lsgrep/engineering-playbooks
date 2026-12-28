@@ -59,6 +59,7 @@ class MetricsTest(unittest.TestCase):
 
     def test_reject_bad_grades(self):
         for bad in [{"matches": None}, {"matches": {"unknown": {}}},
+                    {"matches": {"bug": "P1"}}, {"matches": {"bug": {"severity": "P1"}}},
                     {"false_positives": -1}, {"case": "b"},
                     {"timed_out": True, "false_positives": 1}]:
             with self.subTest(bad=bad), self.assertRaises(ValueError):
@@ -114,3 +115,16 @@ class PacketsTest(unittest.TestCase):
     def test_prevent_writes_to_repo(self):
         with self.assertRaises(ValueError):
             run.prepare(run.ROOT / "trial", "dev", 1)
+
+    def test_installer_refuses_non_symlink_destination(self):
+        installer = run.ROOT / "scripts" / "install-skills.sh"
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "skills"
+            existing = target / "engineering-review-lenses"
+            existing.mkdir(parents=True)
+            marker = existing / "SKILL.md"
+            marker.write_text("local copy", encoding="utf-8")
+            result = subprocess.run([str(installer), str(target)], capture_output=True, text=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertEqual(marker.read_text(encoding="utf-8"), "local copy")
+            self.assertFalse((existing / "engineering-review-lenses").exists())

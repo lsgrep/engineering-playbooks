@@ -2,16 +2,16 @@
 
 A migration starts successfully on an empty database. Does it still start on a customer's oldest supported database, and can they read yesterday's work? Start with the promise that matters to the user. Pick a lens that could expose a violation and one that could explain why the current design is correct.
 
-[Review modes](#review-modes) · [Evidence and severity](#evidence-and-severity) · [Pick by symptom](#pick-by-symptom) · [Tradeoffs](#10-when-lenses-disagree) · [Worked example](#11-worked-example) · [Prompts](#12-ready-to-use-prompt-recipes)
+[Review modes](#review-modes) · [Evidence and severity](#evidence-and-severity) · [Triage priority](#triage-priority) · [Pick by symptom](#pick-by-symptom) · [Tradeoffs](#11-when-lenses-disagree) · [Worked example](#12-worked-example) · [Prompts](#13-ready-to-use-prompt-recipes)
 
 ## How to Use It
 
 1. **Bound the review.** Identify the decision, changed behavior, affected callers and versions. For a PR, compare the base and head on the same input. Label pre-existing issues separately if they matter to the decision.
 2. **Write the invariant.** State what must hold, for whom, and by when. Trace who owns the state, which intermediate states are allowed, and which effects survive cancellation or rollback. Cite a contract, test or caller. Flag an inferred requirement as an assumption.
-3. **Choose a small number of lenses.** Start with one or two that address the riskiest assumption. Read their core questions and failure examples. Use a [counterargument](#10-when-lenses-disagree) or the false positive in the entry to challenge your explanation.
+3. **Choose a small number of lenses.** Start with one or two that address the riskiest assumption. Read their core questions and failure examples. Use a [counterargument](#11-when-lenses-disagree) or the false positive in the entry to challenge your explanation.
 4. **Run the cheapest discriminating probe.** Record the input, environment, expected result and observation. Prefer read-only checks. Use synthetic data and isolated copies for mutations. Get permission before disruptive tests in shared environments. If a probe is unsafe or unavailable, trace the path or describe the missing evidence.
 5. **Check both directions.** Can the probe catch a known failure? Does the suspected failure disappear when a guard is present? Try the strongest alternative explanation. A probe that misses its control leaves the question open.
-6. **Make the decision.** Apply the lens's decision rule. Rank concrete consequences, merge duplicate causes and propose the smallest change that preserves the contract. Include a regression check. Stop once the decision is supported or name the missing evidence that would change it.
+6. **Make the decision.** Apply the lens's decision rule. Rank concrete consequences, merge duplicate causes and propose the most compact design that preserves the contract—collapsing generated bloat rather than layering patches onto it. Include a regression check. Stop once the decision is supported or name the missing evidence that would change it.
 
 ### Review modes
 
@@ -19,10 +19,10 @@ Pick the row that matches the decision. These are starting points. A migration i
 
 | Mode | Scope and starting lenses | Evidence to finish |
 |---|---|---|
-| Pull request | Changed paths and callers · Near-Miss Pass, Interleavings | A before/after trace or reproducer for each introduced regression, or the cases checked and remaining gaps |
+| Pull request | Changed paths, callers and added weight · Proportional Weight, Near-Miss Pass, Interleavings | A before/after trace or reproducer for each regression or unjustified bloat, or the cases checked and remaining gaps |
 | Architecture | One subsystem and its boundaries · Change Coupling, Single Source of Truth | Trace one change or conflicting write through the owners and compare a feasible alternative |
 | Performance | Workload and latency or cost objective · Critical Path, USE Method | Comparable runs against a baseline, or the precise measurement needed before tuning |
-| Simplification | One removal candidate · Delete-First, Chesterton's Fence | Show that normal, failure and compatibility behavior survive removal, or identify the dependency that blocks it |
+| Simplification | One removal or untangling candidate · Delete-First, Simple vs. Easy, Proportional Weight, Chesterton's Fence | Show that normal, failure and compatibility behavior survive removal or separation, or identify the dependency that blocks it |
 | Reliability | One lifecycle and its external effects · Adversarial Pre-Mortem, Idempotency | Trace interruption, cancellation, resource cleanup and replay through recovery |
 | Migration | Supported versions and stored data · Mixed-Version Window, Hyrum's Law | Check an upgrade with old data, restart, and the supported rollback path for meaning as well as readability |
 | Design | Expensive commitments in the proposal · Requirement Provenance, Cheapest Disproof | Identify the assumption that would reverse the decision and a test with a pass criterion |
@@ -32,40 +32,56 @@ Pick the row that matches the decision. These are starting points. A migration i
 
 **Evidence describes how you know.** Use *Measured* for a result you observed yourself and include a reproducible command or experiment. Use *Traced* for a reachable path supported by specific lines, calls or design clauses. Use *Suspected* for a missing link and name the check that would settle it. Put suspicions under open questions, with potential impact if useful.
 
-**Severity describes the consequence.** Consider who is exposed, how often the trigger occurs, how long harm lasts and whether recovery is possible. Use the project's own scale when provided.
+**Severity reflects an agent-generated world.** Agents produce code at near-zero cost, while human comprehension, context windows and production recovery remain finite—and agents copy whatever bloat already sits in the repository. Do not rate unnecessary wrappers, speculative flags or tangled abstractions as low-priority cleanup just because rewriting used to take human typing time. Consider who is exposed, whether boundaries are reversible and how much needless weight enters the codebase. Use the project's own scale when provided.
 
 | Priority | Consequence | Example |
 |---|---|---|
-| P0 · Critical | Immediate intervention needed to contain catastrophic or irreversible harm | Active deletion of the only copy of customer data |
-| P1 · High | Material correctness, availability or user impact | A supported upgrade loses history or blocks startup |
-| P2 · Medium | Bounded disruption, cost or maintenance burden | A duplicate retry exhausts a worker's budget until the next cycle |
-| P3 · Low | Small, local impact with an inexpensive workaround | An inaccurate diagnostic sends an operator to a second log |
+| P0 · Critical | Irreversible harm, security breach or permanent one-way lock-in of accidental complexity | Deleting the only copy of customer data, leaking tenant authority, or freezing bloated scaffolding into a public API, stored schema or wire protocol |
+| P1 · High | Material correctness or availability failure, or non-compact code (even in private modules) where a direct implementation meets the contract | A supported upgrade loses history, or an agent generates 400 lines of wrappers, config knobs, dead fallbacks and braided state for a 30-line job |
+| P2 · Medium | Bounded runtime, latency or metered-call waste in code that is already compact and contract-sound | A duplicate retry exhausts a per-message network budget, or an uncached batch lookup incurs a small surcharge |
+| P3 · Low | Micro-level polish on already-compact code with an inexpensive workaround | An imprecise log message sends an operator to a second file, or a single redundant `DISTINCT` on a primary key |
 
-**Report the consequence first.** Give the priority, evidence grade and location. Describe the trigger, mechanism, affected users, strongest counterargument, smallest safe intervention and verification step. Quantify only what the evidence supports. For estimates, give units, assumptions and a condition that would invalidate the model. If no finding survives, state the scope, controls and untested paths. A clean review can be short.
+**Report the consequence first.** Give the priority, evidence grade and location. Describe the trigger, mechanism, affected users, strongest counterargument, most compact safe fix and verification step. Quantify only what the evidence supports. For estimates, give units, assumptions and a condition that would invalidate the model. If no finding survives, state the scope, controls and untested paths. A clean review can be short.
+
+### Triage priority
+
+Check gates in order. Never spend review budget tuning retries, concurrency or caching inside generated scaffolding that should be deleted or collapsed first.
+
+| Gate | Typical priority | Focus and lenses |
+|---|---|---|
+| 1 · Compactness & Premise | P0–P1 | **Should this exist, and is it as compact as the contract allows?** Proportional Weight · Inversion / Delete-First · Simple vs. Easy · Essential vs. Accidental Complexity · Requirement Provenance · Gall's Law · Could This Be Data? · Could This Be Code? · Deep Modules vs. Shallow Wrappers · Local Reasoning · Change Coupling · Scaffold Half-Life · Context Economics · One-Way vs. Two-Way Doors |
+| 2 · Irreversible Harm & Trust | P0–P1 | **Can it lose data, leak authority or poison rollout?** Ruin & Restore · Confused Deputy · Lethal Trifecta · Transitive Trust · Stolen Key Drill · Toxic Data · Mixed-Version Window · Hyrum's Law · Data Is a Deploy · Adversarial Pre-Mortem · Interleavings |
+| 3 · Contracts, Lifecycles & Verification | P1–P2 | **Does compact code hold under faults, cancellation and replay?** Resource Lifecycle & Cancellation · Honest Names & Units · Parse, Don't Validate & Error Semantics · Hidden Mutation, Time & Order Coupling · Behavioral Substitutability · Make Illegal States Unrepresentable · Chesterton's Fence · Idempotency · Single Source of Truth · End-to-End Argument · Metastable Failure · Backpressure · Static Stability · Near-Miss Pass · Gray Failure · Goodhart's Law · Explain One Row · Cheapest Disproof · Independent Judge · Compounding Error · Ironies of Automation |
+| 4 · Runtime Throughput, Scale & Ops | P2–P3 *(P1 at scale knees)* | **Once compact and correct, where do resources saturate or bills climb?** Scale Stress Test · Data Gravity · Critical Path · Little's Law · Utilization Knee · USE Method · Tail Latency & Skew · Work Amplification · Mechanical Sympathy · Cold-Start Overhead · Unit Economics · Carrying Cost · Day-2 Operability · Blast Radius |
 
 ### Pick by symptom
 
 | What you see | Start with |
 |---|---|
-| It's slow, and nobody knows why | Critical Path (§3), Work Amplification (§3), Little's Law (§3) |
-| Adding workers doesn't help | Little's Law (§3), Critical Path (§3), Tail Latency & Skew (§3) |
-| Latency jumps when it gets busy | Utilization Knee (§3), USE Method (§3), Backpressure (§5) |
-| The bill grows faster than usage | Unit Economics (§4), Work Amplification (§3), Carrying Cost (§4) |
-| The data is wrong, but only sometimes | Interleavings (§2), Idempotency (§2), Single Source of Truth (§2) |
-| Dashboards are green, users complain | Gray Failure (§8), Goodhart's Law (§8), End-to-End Argument (§2) |
-| Nobody can explain a strange result | Explain One Row (§8), Single Source of Truth (§2), End-to-End Argument (§2) |
-| Tests pass, bugs still ship | Near-Miss Pass (§8), Independent Judge (§9), Mixed-Version Window (§6) |
-| One small fault took everything down | Blast Radius (§4), Data Is a Deploy (§6), Metastable Failure (§5) |
-| Recovery took longer than the fault | Metastable Failure (§5), Static Stability (§5), Ruin & Restore (§5) |
-| Every change touches five repos | Change Coupling (§1), Single Source of Truth (§2), Data Gravity (§1) |
-| Nobody dares to touch it | Chesterton's Fence (§1), 3 AM Incident Test (§4), Change Coupling (§1) |
-| You're about to build something new | Requirement Provenance (§1), One-Way vs. Two-Way Doors (§6), Cheapest Disproof (§8) |
-| You're about to migrate or rename | Mixed-Version Window (§6), Hyrum's Law (§6), One-Way vs. Two-Way Doors (§6) |
-| You're adding a vendor, package, or token | Transitive Trust (§7), Stolen Key Drill (§7), Carrying Cost (§4) |
-| You store data about people | Toxic Data (§7), Confused Deputy (§7), Ruin & Restore (§5) |
-| Token spend keeps climbing | Context Economics (§9), Could This Be Code? (§9), Scaffold Half-Life (§9) |
-| A model or agent makes decisions | Could This Be Code? (§9), Compounding Error (§9), Lethal Trifecta (§9) |
-| People approve what agents do | Ironies of Automation (§9), Independent Judge (§9), One-Way vs. Two-Way Doors (§6) |
+| It's slow, and nobody knows why | Critical Path (§4), Work Amplification (§4), Little's Law (§4) |
+| Adding workers doesn't help | Little's Law (§4), Critical Path (§4), Tail Latency & Skew (§4) |
+| Latency jumps when it gets busy | Utilization Knee (§4), USE Method (§4), Backpressure (§6) |
+| The bill grows faster than usage | Unit Economics (§5), Work Amplification (§4), Carrying Cost (§5) |
+| The data is wrong, but only sometimes | Interleavings (§3), Idempotency (§3), Single Source of Truth (§3) |
+| Dashboards are green, users complain | Gray Failure (§9), Goodhart's Law (§9), End-to-End Argument (§3) |
+| Nobody can explain a strange result | Explain One Row (§9), Single Source of Truth (§3), End-to-End Argument (§3) |
+| Tests pass, bugs still ship | Near-Miss Pass (§9), Independent Judge (§10), Mixed-Version Window (§7) |
+| One small fault took everything down | Blast Radius (§5), Data Is a Deploy (§7), Metastable Failure (§6) |
+| Recovery took longer than the fault | Metastable Failure (§6), Static Stability (§6), Ruin & Restore (§6) |
+| Every change touches five repos | Change Coupling (§1), Single Source of Truth (§3), Data Gravity (§1) |
+| Nobody dares to touch it | Chesterton's Fence (§1), 3 AM Incident Test (§5), Local Reasoning (§2) |
+| A change ships 500 lines for a 40-line job | Proportional Weight (§2), Delete-First (§1), Simple vs. Easy (§2) |
+| A small change feels tangled or magical | Simple vs. Easy (§2), Local Reasoning (§2), Deep Modules vs. Shallow Wrappers (§2) |
+| A caller misread a field, unit, or error | Honest Names & Units (§2), Parse, Don't Validate & Error Semantics (§2), Behavioral Substitutability (§2) |
+| Rules sprawl across `if/else` or YAML | Could This Be Data? (§2), Simple vs. Easy (§2), Make Illegal States Unrepresentable (§1) |
+| Permits, handles, or tasks leak on error | Resource Lifecycle & Cancellation (§2), Adversarial Pre-Mortem (§3), Backpressure (§6) |
+| You're about to build something new | Requirement Provenance (§1), Gall's Law (§2), One-Way vs. Two-Way Doors (§7), Cheapest Disproof (§9) |
+| You're about to migrate or rename | Mixed-Version Window (§7), Hyrum's Law (§7), Honest Names & Units (§2) |
+| You're adding a vendor, package, or token | Transitive Trust (§8), Stolen Key Drill (§8), Carrying Cost (§5) |
+| You store data about people | Toxic Data (§8), Confused Deputy (§8), Ruin & Restore (§6) |
+| Token spend keeps climbing | Context Economics (§10), Could This Be Code? (§10), Scaffold Half-Life (§10) |
+| A model or agent makes decisions | Could This Be Code? (§10), Compounding Error (§10), Lethal Trifecta (§10) |
+| People approve what agents do | Ironies of Automation (§10), Independent Judge (§10), One-Way vs. Two-Way Doors (§7) |
 
 ---
 
@@ -80,7 +96,7 @@ Pick the row that matches the decision. These are starting points. A migration i
 
 ### Inversion / Delete-First Design *(Charlie Munger / 5-Step Algorithm)*
 - **Core Question** Which part could we remove while preserving observable behavior, compatibility and recovery guarantees?
-- **What it catches** Redundant stages, coexisting legacy + new engines (`legacy` vs. `slim` diff, V1/V2/V3 ingest), and wrapper jobs (`GcsSyncJob` shelling out to `gsutil`).
+- **What it catches** Redundant stages, coexisting legacy and new engines (parallel diff paths or V1/V2/V3 ingest), and wrapper jobs that only shell out to a storage CLI.
 - **Probe** Bypass one stage in a scratch run. Compare outputs, external effects and recovery after interruption using both current and historical inputs.
 - **False positives** A stage that changes no rows may validate input, renew a lease or preserve a rollback path.
 - **Decision rule** Delete when the requirement has expired or another mechanism demonstrably preserves it. Keep a regression test for the original failure.
@@ -129,7 +145,88 @@ Pick the row that matches the decision. These are starting points. A migration i
 
 ---
 
-## 2. Distributed Systems & Correctness Lenses
+## 2. Software Design & Simplicity Lenses
+
+### Proportional Weight *(Generated Bloat & Defensive Ceremony)*
+- **Core Question** Does every layer, branch and fallback in this change earn its carrying cost against the smallest direct solution?
+- **What it catches** Unrequested abstractions, single-caller factories and config knobs, speculative compatibility shims on brand-new code, `try/except` blocks that swallow impossible states into silent defaults, and 500 lines of generated ceremony doing a 40-line job.
+- **Probe** Sketch the most direct implementation that satisfies only the cited callers and contract. List every extra class, option and fallback in the proposal and ask which concrete test or caller breaks when it disappears.
+- **False positives** Regulated, untrusted or cross-version boundaries can require explicit handling for rare error states that look verbose in isolation.
+- **Decision rule** Flag unjustified bloat as P1—or P0 when frozen into a public API, stored schema or wire format—whenever a direct design satisfies the contract with materially fewer states and branches.
+
+### Simple vs. Easy *(Rich Hickey)*
+- **Core Question** Did we pick what was fastest to type or most familiar at the cost of braiding independent decisions together?
+- **What it catches** Business rules trapped inside HTTP handlers or ORM hooks, retry or pricing policy hardcoded into transport mechanics, in-place mutation where pure values would work, and thread-locals or import-time side effects that save passing an argument today while coupling every caller tomorrow.
+- **Probe** Call the core decision in a scratch test using only plain data, with no clock, database, network, runtime container or global state. Count how many unrelated concerns must be initialized or mocked to check one rule.
+- **False positives** Splitting a cohesive 30-line workflow into six single-caller interfaces adds indirection without untangling any real axis of change.
+- **Decision rule** Untangle braided concerns when they change for different reasons, run at different rates or need independent testing and replay. Keep them together when neither has a meaningful life apart from the other.
+
+### Honest Names & Units *(Principle of Least Surprise / Eric Evans)*
+- **Core Question** Does the name match the side effects, units, authority and domain meaning that a caller expects?
+- **What it catches** `get_*` or `validate_*` functions that mutate state or make network calls, unitless `timeout` or `amount` fields mixing seconds with milliseconds or cents with dollars, and one term (`user_id`, `settled`) meaning two different things across modules. NASA lost the [Mars Climate Orbiter in 1999](https://llis.nasa.gov/llis_lib/pdf/1009464main1_0641-mr.pdf) because one ground file wrote pound-force seconds into an interface expecting newton-seconds.
+- **Probe** Compare each changed symbol and wire field against its mutations, I/O, units and callers across boundaries. Pass a boundary value or call a read-named function twice in a test to verify that units match and neither state nor metered calls change.
+- **False positives** Lazy memoization inside a getter can be harmless when observable results and errors match a pure read. Frozen wire fields may retain an older name behind explicit unit conversion at the boundary.
+- **Decision rule** Rename, encode units in the field or type, or split out side effects when a caller reading only the signature can trigger unintended mutation, wrong magnitudes or cross-domain collisions.
+
+### Deep Modules vs. Shallow Wrappers *(John Ousterhout / Sandi Metz)*
+- **Core Question** Does this boundary hide real complexity behind a small contract, or force callers to know its internals and pass boolean flags?
+- **What it catches** Pass-through wrappers whose parameters and exceptions mirror the underlying library, premature deduplication ([the wrong abstraction](https://sandimetz.com/blog/2016/1/20/the-wrong-abstraction)) that merges two coincidental flows behind `is_batch` and `skip_check` flags, and "simplifications" that shave lines from a helper by pushing recovery boilerplate onto every caller.
+- **Probe** Compare the module's interface (arguments, required call order, leaked exceptions and flags) against the work it hides and the ceremony repeated across callers. Trace adding a requirement for one caller and check whether unrelated callers must change.
+- **False positives** A thin adapter earns its keep when it isolates an unstable vendor dependency, enforces an authorization boundary or converts untrusted wire shapes once.
+- **Decision rule** Pull shared invariants and recovery down when callers repeat them, inline pass-through wrappers that hide nothing, and re-separate prematurely merged code when boolean flags split every branch.
+
+### Could This Be Data? *(Rule of Least Power, Rob Pike)*
+- **Core Question** Could a plain table replace branching code, or has configuration grown into an untested programming language?
+- **What it catches** Hundreds of lines of nested `if/else` transitions, permission matrices or routing rules that hide missing cases, and the opposite trap where YAML or JSON acquires conditionals, loops and string templates without static checks or a debugger ([Rule of Least Power](https://www.w3.org/2001/tag/doc/leastPower.html)).
+- **Probe** Express the rules as a static table of inputs and outcomes with a small interpreter, then test completeness, duplicates and unreachable rows directly. For expressive config, trace how a typo or bad branch is caught before deploy.
+- **False positives** A two-branch condition is clearer inline than a table lookup. Genuine expressions, composition or control flow belong in real code rather than data.
+- **Decision rule** Move branching policy into plain data when a static structure lets you verify all cases without adding control flow to the format. Move config back into code once it needs variables, loops or custom evaluation.
+
+### Local Reasoning *(Tony Hoare)*
+- **Core Question** How many files, globals and implicit callbacks must a reader hold in their head to verify that one change is safe?
+- **What it catches** Hidden event-bus subscribers, monkey-patched methods, dynamic registries and seven-layer indirection chains where every function looks short in isolation yet nobody can tell what runs on one request.
+- **Probe** Pick one changed line and list every file, global and implicit hook you must inspect before stating its preconditions, ordering and side effects with confidence.
+- **False positives** Standard framework entry points such as HTTP routing or transaction middleware can look indirect at first glance while enforcing one uniform boundary.
+- **Decision rule** Inline or make control flow explicit when indirection obscures execution order, error propagation or authority without serving multiple independent callers.
+
+### Gall's Law *(John Gall)*
+- **Core Question** What is the smallest end-to-end version that works on its own before we add distribution, caching or automation?
+- **What it catches** First releases that bundle sharding, custom caches, async sagas and multi-region failover before a single-node path has served real traffic or proven the domain model.
+- **Probe** Sketch a walking skeleton that satisfies the core user contract with the fewest moving parts. Identify which proposed components only optimize scale or latency that has not yet been measured.
+- **False positives** One-way commitments such as tenant isolation, durable identifiers or data residency can be far costlier to retrofit than to build into the first slice.
+- **Decision rule** Validate the simplest working path first when extra layers are two-way doors, while preserving boundaries and identifiers required for safe evolution.
+
+### Resource Lifecycle & Cancellation *(RAII / Structured Concurrency)*
+- **Core Question** For every lock, handle, connection or child task acquired on this path, what guarantees its release on early return, error or cancellation?
+- **What it catches** Permits or connections leaked when `asyncio.CancelledError` or an exception bypasses manual release, orphaned background tasks outliving their parent request, and partially constructed objects that leak earlier handles when a later step throws.
+- **Probe** Pair each acquisition or spawned task with its cleanup boundary. Inject an exception and a cancellation at every suspension or throw point between them in a test, then assert that pools, locks and active tasks return to baseline.
+- **False positives** Process-lifetime singletons or resources owned by an enclosing transaction or arena are intentionally released by that outer scope rather than the local frame.
+- **Decision rule** Bind ownership to a scoped construct (`with`, `defer`, `finally` or a task group) whenever a reachable failure or cancellation path leaves a finite resource leaked or locked.
+
+### Parse, Don't Validate & Error Semantics *(Alexis King)*
+- **Core Question** Where does untrusted input become a trusted value, and can callers tell distinct failures apart without guessing?
+- **What it catches** Sentinel returns (`None`, `False`, `-1`, `""`) collapsing "not found", "forbidden" and "timeout" into one branch, swallowed exceptions that fail open, and repeated `dict.get` checks scattered across helpers instead of [parsing once at the boundary](https://lexi-lambda.github.io/blog/2019/11/05/parse-don-t-validate/).
+- **Probe** Feed malformed input, a missing record, an authorization denial and a transient fault into the boundary in a test. Check whether inner functions re-verify shape or misclassify an operational fault as empty data.
+- **False positives** Hot inner loops may use unboxed sentinels behind a private boundary whose single caller translates them immediately.
+- **Decision rule** Parse external input once at entry into a representation inner code can trust, and separate expected domain outcomes from operational faults whenever callers must handle them differently.
+
+### Hidden Mutation, Time & Order Coupling *(Functional Core, Gary Bernhardt)*
+- **Core Question** Does behavior depend on mutating caller-owned inputs, calling methods in a secret order or reading ambient clocks and globals?
+- **What it catches** Helpers that `pop` or `sort` a caller's dictionary or list in place, objects that misbehave unless `init()` precedes `configure()`, and business rules calling `datetime.now()`, local timezones or global RNGs directly so midnight and DST bugs cannot be replayed.
+- **Probe** Pass a shallow copy of caller inputs and assert the original is untouched, invoke lifecycle methods out of sequence, and replay boundary timestamps across UTC and positive and negative offsets.
+- **False positives** Documented in-place algorithms (`list.sort`, buffer fills) avoid allocation by contract when their name and `None` return make mutation explicit.
+- **Decision rule** Pass clocks, configuration and mutable buffers explicitly or copy on write when aliasing, timezones or hidden initialization order can silently corrupt a caller.
+
+### Behavioral Substitutability *(Barbara Liskov)*
+- **Core Question** Where a new implementation, cache, adapter or test double replaces another, which unstated caller expectation does it break?
+- **What it catches** Faster replacements that alter tie-breaking order, empty-input results, error types, thread safety or atomicity promised by the original path, and permissive test fakes that accept inputs the real dependency rejects.
+- **Probe** Run both implementations (or the fake and the real store) against one shared contract test covering ties, empty inputs, duplicates, limits and faults, comparing return values and side effects.
+- **False positives** An opt-in fast path may intentionally relax ordering or freshness under a distinct method name and contract.
+- **Decision rule** Require edge-case equivalence whenever substituting behind the same interface; otherwise expose a separate name and explicit contract.
+
+---
+
+## 3. Distributed Systems & Correctness Lenses
 
 ### Failure-Mode / Adversarial Pre-Mortem *(Jepsen Lens)*
 - **Core Question** Assume a process is `SIGKILL`ed at any line, a network partition happens mid-batch, or clocks skew by 30 seconds. What silently corrupts data?
@@ -147,7 +244,7 @@ Pick the row that matches the decision. These are starting points. A migration i
 
 ### Single Source of Truth & Split-Brain Audit
 - **Core Question** How many systems hold state about the same entity or schema, and what happens when they disagree?
-- **What it catches** `ml-metadata` vs. Confluent Schema Registry vs. `feature_meta` vs. Parquet schema all holding overlapping definitions of a feature group.
+- **What it catches** An ML metadata store, Schema Registry, a custom metadata table and Parquet file footers all holding overlapping definitions of a feature group.
 - **Probe** List every store for one shared fact, who can write it, which value wins on disagreement and when copies must converge. Trace one conflicting update.
 - **False positives** A cache or read model can be intentionally stale within a documented window.
 - **Decision rule** Flag conflicting authoritative writes or stale reads beyond the window. Preserve copies that meet explicit availability needs.
@@ -168,7 +265,7 @@ Pick the row that matches the decision. These are starting points. A migration i
 
 ---
 
-## 3. Performance & Resource Efficiency Lenses
+## 4. Performance & Resource Efficiency Lenses
 
 ### Work Amplification / Zero-Waste Ratio
 - **Core Question** How many bytes are read, serialized, shuffled, copied over the network, and written per **1 useful byte** of final state change?
@@ -186,14 +283,14 @@ Pick the row that matches the decision. These are starting points. A migration i
 
 ### Critical Path & Amdahl's Law *(Straggler / Wall-Clock Analysis)*
 - **Core Question** What single stage, group, or partition determines total end-to-end wall-clock time, and why are other workers sitting idle waiting for it?
-- **What it catches** Sequential group execution (`entityConcurrency=1` or missing `FAIR` scheduling), static `RowWritePacer` rate splitting that never redistributes idle quota, and low hard-coded parallelism caps (`MAX_PARALLELISM=4`).
+- **What it catches** Sequential group execution (concurrency capped at 1 or missing fair scheduling), static per-worker write rate splitting that never redistributes idle quota, and low hard-coded parallelism caps.
 - **Probe** Draw a run as a dependency graph. Set one stage's duration to zero and recompute the longest path with other durations and dependencies fixed.
 - **False positives** Another branch can become critical. Removing a stage can also change contention and downstream work.
-- **Decision rule** Use the reduction as a bound for that fixed graph. Validate the proposed speedup on the whole job before committing effort.
+- **Decision rule** Use the reduction as a bound for that fixed graph. Validate the proposed speedup on the whole job before adding concurrency or machinery that makes the code less compact.
 
 ### Little's Law & Pipeline Concurrency *(`L = λW`)*
 - **Core Question** Are we CPU-bound, network-bound, disk-bound, or **concurrency-starved** waiting on synchronous RTTs?
-- **What it catches** Synchronous `bulkMutateRows` (window=1, stalling on every RPC RTT in `Reconcile`) vs. pipelined async writes (`WINDOW=4` in `BoundedBigtableWriter`), and whether the in-flight window matches Bigtable node capacity.
+- **What it catches** Synchronous batch mutations (`window=1`, stalling on every RPC round-trip during reconciliation) versus pipelined async writes (`window=4`), and whether the in-flight window matches storage node capacity.
 - **Probe** For a stable interval over one boundary, compare mean requests present (including queued work) with completions per second × mean seconds in that boundary ([Little's Law](https://www.cise.ufl.edu/~nemo/cop5615/tld/info/queuing.html)). Vary the window under the same offered load with enough pending work.
 - **False positives** A configured concurrency limit may be unused. A growing backlog or measuring only successful requests can distort the comparison.
 - **Decision rule** Increase concurrency if useful throughput improves within latency and error budgets. If queues grow, locate the limiting resource before changing the window again.
@@ -214,7 +311,7 @@ Pick the row that matches the decision. These are starting points. A migration i
 
 ### Cold-Start & Control-Plane Overhead
 - **Core Question** How much wall-clock time is spent *not* moving data — cluster spin-up, Dataproc cold starts, GCS `storage.list` calls, Parquet footer probes, and Schema Registry lookups?
-- **What it catches** Launching separate Dataproc batches per reconcile phase (`PREPARE` → 8× `DIFF` → `GUARD` → 8× `DELETE`), or creating/closing `BigtableDataClient` and listing GCS inside per-chunk loops.
+- **What it catches** Launching separate Dataproc batches per reconcile phase (`PREPARE` → 8× `DIFF` → `GUARD` → 8× `DELETE`), or creating and closing a storage client and listing buckets inside per-chunk loops.
 - **Probe** Compare cold and warm runs on identical small inputs. Trace setup spans on both. Check whether an empty input takes the same path.
 - **False positives** Empty runs may skip provisioning, reading metadata or starting workers. Some setup overlaps useful work.
 - **Decision rule** Count only avoidable time on the critical path. Reuse resources when the saving justifies the extra idle cost and lifecycle management.
@@ -228,18 +325,18 @@ Pick the row that matches the decision. These are starting points. A migration i
 
 ---
 
-## 4. Economics & Day-2 Operations Lenses
+## 5. Economics & Day-2 Operations Lenses
 
 ### Unit Economics *(Cost per Useful Byte / Changed Row)*
 - **Core Question** For every dollar of compute, GCS egress, and Bigtable IOPS spent, what fraction actually changes a served feature value?
 - **What it catches** 4× egress + 4× Spark shuffles for <5% deltas, or expensive full-table scans during reconciliation.
 - **Probe** Attribute compute, storage and transfer costs for a defined period to useful outputs in that period. Separate fixed from avoidable costs. For zero outputs report absolute cost.
 - **False positives** A small delta can drive cost per changed row up even when total cost falls. Reconciliation may deliver value without writing any rows.
-- **Decision rule** Recommend a change only when avoidable spend exceeds implementation and recurring cost over a stated horizon with the same guarantees.
+- **Decision rule** Recommend an optimization only when avoidable spend justifies any added operational or structural weight over a stated horizon with the same guarantees.
 
 ### Day-2 / On-Call Operability *("3 AM Incident Test")*
 - **Core Question** When this pages an on-call engineer who didn't write it, how many repos, flags, and hidden invariants must they hold in their head to recover safely without data loss?
-- **What it catches** Hidden coupling (pinned JAR versions, `LEGACY` vs. 4-phase `SaltShardedCleanup`, no-lease scheduling windows, `Runtime.halt(70)`).
+- **What it catches** Hidden coupling such as pinned artifact versions, coexisting legacy and 4-phase sharded cleanup modes, unleased scheduling windows, and abrupt `Runtime.halt` exits.
 - **Probe** Ask an unfamiliar operator to use the runbook on a staged failure. Record time to diagnose, actions requiring hidden knowledge and how recovery is verified.
 - **False positives** A clarification during a drill may be a training need. More instructions can obscure a time-critical action.
 - **Decision rule** Fix steps that caused unsafe action, depended on an unavailable person or missed a recovery objective. Repeat the drill.
@@ -254,13 +351,13 @@ Pick the row that matches the decision. These are starting points. A migration i
 ### Carrying Cost & Innovation Tokens *(Dan McKinley)*
 - **Core Question** What does this cost every month if nobody adds a feature, and does owning it set us apart?
 - **What it catches** A homemade scheduler, queue, or diff engine next to a managed one, a fork that must be rebased on every release, or a cluster that only one person can upgrade. McKinley's rule of thumb is that a company gets [about three innovation tokens](https://mcfunley.com/choose-boring-technology).
-- **Probe** Count maintenance hours, incidents and upgrades over a representative period. Compare with a managed alternative including migration, support, exit costs and other work the team must defer.
+- **Probe** Agents make custom schedulers, queues and DSLs trivial to generate on day one and no cheaper to operate on day two. Count incidents, upgrades, state migrations and context overhead over a representative period against a standard or managed alternative, including exit costs.
 - **False positives** An apparently expensive component may buy a capability or a recovery guarantee the alternative lacks.
 - **Decision rule** Replace it if the alternative meets the same requirements and the saving justifies migration risk within the planning horizon.
 
 ---
 
-## 5. Overload & Recovery Lenses
+## 6. Overload & Recovery Lenses
 
 ### Backpressure & Bounded Queues
 - **Core Question** If input beats capacity for an hour, where does the extra work wait, and who says no?
@@ -292,7 +389,7 @@ Pick the row that matches the decision. These are starting points. A migration i
 
 ---
 
-## 6. Change & Evolution Lenses
+## 7. Change & Evolution Lenses
 
 ### One-Way vs. Two-Way Doors *(Jeff Bezos)*
 - **Core Question** If this turns out wrong in three months, what does it cost to undo, and what stops us?
@@ -324,7 +421,7 @@ Pick the row that matches the decision. These are starting points. A migration i
 
 ---
 
-## 7. Security & Trust Lenses
+## 8. Security & Trust Lenses
 
 ### Confused Deputy *(Norm Hardy)*
 - **Core Question** Does the code use more authority than the caller was granted?
@@ -356,7 +453,7 @@ Pick the row that matches the decision. These are starting points. A migration i
 
 ---
 
-## 8. Evidence & Verification Lenses
+## 9. Evidence & Verification Lenses
 
 ### Cheapest Disproof *(Karl Popper)*
 - **Core Question** What result would prove this design wrong, and what is the cheapest way to get it this week?
@@ -395,7 +492,7 @@ Pick the row that matches the decision. These are starting points. A migration i
 
 ---
 
-## 9. AI & Agent System Lenses
+## 10. AI & Agent System Lenses
 
 ### Could This Be Code?
 - **Core Question** Which of these model calls has one right answer that ordinary code could compute?
@@ -448,23 +545,26 @@ Pick the row that matches the decision. These are starting points. A migration i
 
 ---
 
-## 10. When Lenses Disagree
+## 11. When Lenses Disagree
 
 Seek the observation that would distinguish two defensible choices. If the decision turns on a product guarantee, name the owner and the missing requirement.
 
 | Pressure | Counterargument | Test that could change the decision |
 |---|---|---|
 | Delete-First favors removing a stage | Chesterton's Fence asks which rare failure it prevents | Replay the motivating failure and historical inputs without it. Check durable side effects before proposing a rollback switch. |
+| Simple vs. Easy favors un-braiding policy, state and I/O | Local Reasoning warns against scattering one flow across six files | Check whether the parts ever vary, fail or run independently. Keep them inline when every change and test traverses them together. |
+| Deep Modules hides complexity behind a narrow interface | Simple vs. Easy warns against hiding failure policy that callers must choose | Trace a partial failure across callers. Pull shared recovery down when callers repeat it; expose policy when callers need different tradeoffs. |
+| Honest Names & Units favors renaming an ambiguous field | Hyrum's Law and Mixed-Version Window protect existing consumers | Parse into explicit unit-bearing types at the boundary now. Rename wire fields only across an expand-and-contract rollout. |
 | Work Amplification favors deltas | Idempotency requires safe replays | Compare a versioned incremental update with a full rewrite under duplicate, stale and interrupted runs. Price the cheapest correct option. |
 | Single Source of Truth needs a clear authority | Static Stability needs a local copy | Disconnect the source. Verify bounded staleness, expiry and reconciliation after reconnect. |
 | A stricter type excludes invalid states | Mixed-Version Window must accommodate old clients | Round-trip the oldest supported input and the newest stored record through every reachable reader. Convert at the boundary when meanings agree. |
-| Scale Stress Test exposes a future limit | Requirement Provenance asks when growth is credible | Compare time to reach the limit with lead time to change the design. Prioritize commitments that would outlast that margin. |
+| Scale Stress Test exposes a future limit | Requirement Provenance and Gall's Law ask when growth is credible | Compare time to reach the limit with lead time to evolve a simpler working design. Prioritize one-way commitments that would outlast that margin. |
 | Unit Economics favors high utilization | Utilization Knee calls for headroom | Replay bursts during a failover and price the least capacity that meets both latency and recovery objectives. |
 | Compounding Error suggests checkpoints | Ironies of Automation warns about approval fatigue | Measure detection of seeded mistakes and missed interventions. Preserve decisions that require human authorization. |
 
 ---
 
-## 11. Worked Example
+## 12. Worked Example
 
 ```python
 def get_profile(user_id):
@@ -487,7 +587,7 @@ Suppose an update commits a new profile, deletes its cache entry, then confirms 
 
 A's own response is allowed to be old. C's response breaks the guarantee. If the cache already rejects writes based on an earlier generation, step 3 may be impossible. Check its implementation. A version comparison against an empty slot alone would still accept version 1.
 
-**Smallest intervention to test.** If the cache supports it, read a generation on a miss and conditionally fill only while that generation is unchanged. Invalidation must advance the generation atomically and preserve it across missing entries. Use a barrier to force the sequence above and assert what C reads. Also check an ordinary fill.
+**Most compact fix to test.** If the cache is needed and supports generations, read a generation on a miss and conditionally fill only while that generation is unchanged. Invalidation must advance the generation atomically and preserve it across missing entries. Use a barrier to force the sequence above and assert what C reads. Also check an ordinary fill.
 
 **Open question · Suspected overload.** A cold cache can cause up to three attempts per request. To test whether retries sustain an outage, compare useful completions and queue depth after a simulated restart with retries enabled and capped.
 
@@ -495,13 +595,13 @@ A's own response is allowed to be old. C's response breaks the guarantee. If the
 
 ---
 
-## 12. Ready-to-Use Prompt Recipes
+## 13. Ready-to-Use Prompt Recipes
 
 Start with the decision. Add a [review mode](#review-modes) when helpful.
 
 | Goal | Prompt |
 |---|---|
-| Pull request | Compare base and head. Which changed path can break a caller's contract? Try a near miss in isolation and report only introduced regressions. |
+| Pull request | First check whether the added weight is justified or can collapse into a direct change. Then compare base and head on changed paths, try a near miss in isolation and report introduced regressions or P0/P1 bloat. |
 | Architecture | Trace one policy change across owners and one conflicting write. Where would moving a decision prevent repeated changes or conflicting state? |
 | Simplification | Try bypassing this stage in a scratch run. What behavior changes on a replay, restart or old input? Identify the strongest reason to keep it. |
 | Reliability | Trace cancellation between each durable effect and its acknowledgement. Check resource ownership, retries and how a stuck operation can finish. |
@@ -517,6 +617,6 @@ Start with the decision. Add a [review mode](#review-modes) when helpful.
 
 **Shared reporting instruction**
 
-> Lead with user impact. For each finding give severity, evidence grade, location, trigger, mechanism, a plausible counterargument and the smallest safe fix with a verification step. Separate unresolved hypotheses. If nothing survives scrutiny, summarize the scope and limitations.
+> Lead with user and codebase impact. For each finding give severity, evidence grade, location, trigger, mechanism, a plausible counterargument and the most compact safe fix (collapsing bloat rather than patching around it) with a verification step. Separate unresolved hypotheses. If nothing survives scrutiny, summarize the scope and limitations.
 
 **With several reviewers**, have each inspect the evidence independently. Merge duplicate mechanisms. Prioritize by consequence and exposure, regardless of how many reviewers agree. Ask someone to reproduce or disprove the most consequential finding.

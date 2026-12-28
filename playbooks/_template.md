@@ -2,7 +2,7 @@
 
 <Which decision does this playbook support? Describe the promise, the affected users and how to choose the scope.>
 
-## 1. <Category>
+## 1. <Category> Lenses
 
 ### <Lens name> *(<Attribution if useful>)*
 - **Core Question** <What claim can you challenge?>

@@ -77,5 +77,47 @@ class AgentGate(unittest.TestCase):
         self.assertFalse(matches_contract(lambda code, log: "PASS" in log))
 
 
+class FeeRule:
+    def __init__(self, minimum, rate, fallback=0):
+        self.minimum, self.rate, self.fallback = minimum, rate, fallback
+
+    def matches(self, cents):
+        return cents >= self.minimum
+
+    def compute(self, cents):
+        return (cents * self.rate) // 100
+
+
+class GeneratedFeeEngine:
+    def __init__(self, rules=None):
+        self.rules = rules or [FeeRule(10_000, 5), FeeRule(0, 10)]
+
+    def quote(self, cents):
+        try:
+            for rule in self.rules:
+                if rule.matches(cents):
+                    return rule.compute(cents)
+            return 0
+        except Exception:
+            return 0
+
+
+def fee_cents(cents):
+    if type(cents) is not int or cents < 0:
+        raise ValueError("cents must be a nonnegative int")
+    return (cents * (5 if cents >= 10_000 else 10)) // 100
+
+
+class GeneratedBloat(unittest.TestCase):
+    def test_compact_function_matches_valid_tiers_and_rejects_bad_inputs(self):
+        engine = GeneratedFeeEngine()
+        for valid in (0, 99, 100, 9_999, 10_000, 25_000):
+            self.assertEqual(engine.quote(valid), fee_cents(valid))
+        for bad in (-500, None, "10000", True):
+            self.assertEqual(engine.quote(bad), 0)
+            with self.assertRaises(ValueError):
+                fee_cents(bad)
+
+
 if __name__ == "__main__":
     unittest.main()

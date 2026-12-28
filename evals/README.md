@@ -22,7 +22,7 @@ Each repeat gives each case to all four variants. The runner shuffles assignment
 |---|---|
 | Generic | Review this code for important issues. |
 | Structured | Same request, plus concrete regressions, evidence and severity. |
-| Original | Follow the skill and playbook from Git commit `677e169`. |
+| Original | Follow the skill and playbook from Git commit `677e169` (or `--baseline-rev`). |
 | Revised | Follow the skill and playbook from the current working tree. |
 
 Keep the three splits separate. All cases are public and synthetic. They can expose a regression here, but cannot establish general model performance.
@@ -44,7 +44,7 @@ Give the grader only the `grading/` directory and this rubric. The response styl
 1. Match by **trigger, mechanism and consequence**. A vague warning about concurrency earns no match. Count a defect once per review even when repeated. Omit missed IDs.
 2. Record the reviewer's stated severity. Map critical, high, medium and low to P0 through P3. Use `null` when absent or ambiguous. Missing severity counts as an incorrect rating.
 3. Give `evidence: true` for a reproducible demonstration or a specific code trace showing how the contract fails. A file reference alone earns `false`.
-4. Count distinct unsupported defect claims as `false_positives`. Ignore optional stylistic preferences. If a review uncovers a real defect missing from the key, verify it and revise the fixture and key before rerunning all variants.
+4. Count distinct unsupported defect claims as `false_positives`. Ignore purely cosmetic preferences on code that is already compact. If a review uncovers a real defect missing from the key, verify it and revise the fixture and key before rerunning all variants.
 5. Enter `"matches": {}` and `"false_positives": 0` for a review reporting no defects. For a timeout with no answer, also set `"timed_out": true`. Timeouts count as missed defects and are excluded from the clean false-positive rate. Leave unfinished grades at `null` so scoring fails.
 
 For example, this **illustrative** grade credits one finding and counts one additional false claim. Use the actual case and finding IDs from the trial.
