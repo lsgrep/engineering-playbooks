@@ -12,7 +12,7 @@ description: >-
 
 Generic reviews accept the current design as a given and polish local code. Use this skill to interrogate the **premises** of a system using 2–4 targeted mental models matched to the user's goal.
 
-For the full reference catalog and concrete pipeline examples, read [`playbooks/engineering-review-lenses.md`](../../playbooks/engineering-review-lenses.md) when present alongside this skill.
+For the full reference catalog and concrete pipeline examples, read [`playbook.md`](playbook.md), next to this file ([online copy](https://github.com/lsgrep/engineering-playbooks/blob/main/playbooks/engineering-review-lenses.md)).
 
 ---
 

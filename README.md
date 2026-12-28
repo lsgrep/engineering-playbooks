@@ -23,7 +23,8 @@ engineering-playbooks/
 │   └── engineering-review-lenses.md   # First-principles review lenses
 ├── skills/                            # Companion SKILL.md packages for coding agents
 │   └── engineering-review-lenses/
-│       └── SKILL.md
+│       ├── SKILL.md
+│       └── playbook.md                # Symlink to the full playbook, so installed skills can read it
 └── scripts/
     └── install-skills.sh              # Symlink skills into ~/.claude/skills & ~/.codex/skills
 ```
@@ -50,7 +51,7 @@ Or pass custom target directories (e.g., workspace `.agents/skills`):
 
 1. Copy [`playbooks/_template.md`](playbooks/_template.md) to `playbooks/<slug>.md`.
 2. Ground every mental model in a **Core Question** and concrete **What it catches** examples—no abstract filler.
-3. If the playbook should also be invokable as an agent workflow, add `skills/<slug>/SKILL.md` and index both in the table above.
+3. If the playbook should also be invokable as an agent workflow, add `skills/<slug>/SKILL.md`, symlink the playbook next to it as `playbook.md`, and index both in the table above.
 
 ## License
 
