@@ -312,7 +312,7 @@ Pick the row that matches the decision. These are starting points. A migration i
 - **Core Question** While old and new versions run side by side, which pair of them breaks?
 - **What it catches** A column renamed in one deploy, an enum value that old readers reject, a rollback after the new format is already on disk, or phones that never update. Knight Capital [reused an old flag and missed one of eight servers](https://www.sec.gov/files/litigation/admin/2013/34-70694.pdf). The dead code behind that flag traded for 45 minutes and cost more than $460 million.
 - **Probe** Cross supported writers with readers, including old data after upgrade, restart and rollback after new writes. Compare meaning, units and defaults as well as decoding.
-- **False positives** Some version pairs cannot meet because deployment enforces a barrier. A passing parse can still turn seconds into milliseconds.
+- **False positives** Some version pairs cannot meet because deployment enforces a barrier. For reachable pairs, a successful parse can still change the meaning of an empty filter.
 - **Decision rule** Protect every reachable pair. Deploy compatible readers before emitting a new shape, then retire old support only after readers, retained data and rollback allow it.
 
 ### Data Is a Deploy *(Three Global Outages, 2024–2025)*

@@ -23,7 +23,11 @@ Each repeat gives each case to all four variants. The runner shuffles assignment
 | Original | Follow the skill and playbook from Git commit `677e169`. |
 | Revised | Follow the skill and playbook from the current working tree. |
 
-Use the default `dev` split while iterating. Freeze the candidate, grading rules and budgets before preparing a fresh run with `--split holdout`. Keep scores separate. Case 02 closely resembles the cache example in both playbooks. It tests whether the reviewer can apply the example. Both splits are public and small. They can expose a regression here, but cannot establish general model performance.
+Keep the three splits separate. All cases are public and synthetic. They can expose a regression here, but cannot establish general model performance.
+
+- The default `dev` split includes seven cases. Case 02 closely resembles the cache example in both playbooks. It tests whether the reviewer can apply the example.
+- Use `--split paired` for two PR reviews with identical code and different contracts. Give each to a fresh reviewer. Check whether the method both identifies a regression where reachable and clears the valid implementation.
+- Freeze the candidate, rubric and budgets before using `--split holdout` on three additional cases. Keep their answers outside the development loop.
 
 ## 2. Collect reviews
 

@@ -149,7 +149,7 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     commands = cli.add_subparsers(dest="command", required=True)
     create = commands.add_parser("prepare", help="Create new review packets.")
-    create.add_argument("--split", choices=["dev", "holdout"], default="dev")
+    create.add_argument("--split", choices=["dev", "paired", "holdout"], default="dev")
     create.add_argument("--repeats", type=int, default=1)
     create.add_argument("directory", type=Path)
     commands.add_parser("score", help="Score all grades.").add_argument("directory", type=Path)

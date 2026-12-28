@@ -4,7 +4,7 @@ including the intentional defects. Keep these probes out of reviewer workspaces.
 
 import asyncio
 from contextlib import closing
-from itertools import permutations, product
+from itertools import combinations, permutations, product
 from pathlib import Path
 from runpy import run_path
 import sqlite3
@@ -121,6 +121,26 @@ class CaseTests(unittest.TestCase):
                     publish(root, b"new item\nend", b"0,9")
             self.assertEqual((root / "report").read_bytes(), b"new item\nend")
             self.assertEqual((root / "offsets").read_bytes(), b"0,5")
+
+    def test_11_cross_shard_duplicates_and_ties(self):
+        api = subject("11")
+        # Each document occurs at most once locally. Include empty shards.
+        shards = []
+        for size in range(4):
+            for docs in combinations(range(3), size):
+                for scores in product((1, 2), repeat=size):
+                    shards.append(sorted(zip(scores, docs), key=api["rank"]))
+        for pair in product(shards, repeat=2):
+            for k in range(1, 5):
+                self.assertEqual(api["distributed"](pair, k), api["exhaustive"](pair, k))
+
+    def test_12_local_duplicates_displace_a_higher_ranked_document(self):
+        api = subject("12")
+        shards = [[(9, 1), (8, 1), (7, 2)], [(6, 3)]]
+        self.assertEqual(api["exhaustive"](shards, 2), [1, 2])
+        self.assertEqual(api["distributed"](shards, 2), [1, 3])
+        base = Path(__file__).parent / "cases"
+        self.assertEqual((base / "11/subject.py").read_bytes(), (base / "12/subject.py").read_bytes())
 
 
 class AsyncCaseTests(unittest.IsolatedAsyncioTestCase):
