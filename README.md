@@ -1,58 +1,52 @@
 # Engineering Playbooks
 
-Sharp mental models, first-principles review lenses, and prompt recipes for interrogating software systems—written for both **engineers** (`playbooks/`) and **coding agents** (`skills/`).
+A guide for engineers and coding agents reviewing a change. Start with a promise the system makes, try to break it, then check the strongest reason your finding could be wrong.
 
-Generic prompts like *"review this"* or *"optimize performance"* accept an existing architecture as a given and produce surface-level patches. Every playbook in this repository is designed to question **system premises**, expose accidental complexity, and ground analysis in physical reality (bytes moved, state invariants, failure modes, and operational blast radius).
+## Engineering review lenses
 
----
+[Read the playbook](playbooks/engineering-review-lenses.md) · [Use the agent skill](skills/engineering-review-lenses/SKILL.md) · [Run the examples](examples/README.md) · [Evaluate a reviewer](evals/README.md)
 
-## Playbooks
+<!-- catalog:start -->
+The [catalog](skills/engineering-review-lenses/SKILL.md#49-lenses-in-playbook-order) covers 49 lenses in 9 categories. Each entry includes a question, a failure example, a probe, a possible false alarm and a decision rule.
+<!-- catalog:end -->
 
-| Playbook | Focus | Agent Skill |
-|---|---|---|
-| **[Engineering Review Lenses & First-Principles Playbook](playbooks/engineering-review-lenses.md)** | 49 high-leverage lenses across Architecture, Distributed Systems Correctness, Performance & Mechanical Sympathy, Day-2 Operations, Overload & Recovery, Change & Evolution, Security & Trust, Evidence & Verification, and AI & Agent Systems + a symptom table, a worked example, and prompt recipes. | [`skills/engineering-review-lenses`](skills/engineering-review-lenses/SKILL.md) |
+### Try a review
 
----
+An upgrade works on an empty database. What happens when a customer has records that still reference an old table? The [SQLite example](examples/README.md#preserve-history-on-upgrade) reproduces two outcomes. One upgrade fails on startup. The other succeeds and loses history.
 
-## Repository Layout
-
-```text
-engineering-playbooks/
-├── playbooks/                         # Human-readable playbooks & prompt recipes
-│   ├── _template.md                   # Starter template for new playbooks
-│   └── engineering-review-lenses.md   # First-principles review lenses
-├── skills/                            # Companion SKILL.md packages for coding agents
-│   └── engineering-review-lenses/
-│       ├── SKILL.md
-│       └── playbook.md                # Symlink to the full playbook, so installed skills can read it
-└── scripts/
-    └── install-skills.sh              # Symlink skills into ~/.claude/skills & ~/.codex/skills
+```sh
+python3 examples/test_decisions.py -v
 ```
 
----
+For your own change, choose a [review mode](playbooks/engineering-review-lenses.md#review-modes) or [start from a symptom](playbooks/engineering-review-lenses.md#pick-by-symptom). A migration review might start here.
 
-## Using with Coding Agents
+> Compare the old and new readers on the oldest supported data. Check restart and rollback after a new write. Which user-visible guarantee breaks? Show the trigger, evidence, severity and smallest safe fix. Separate unverified concerns.
 
-Link all skills in this repository into your local Claude Code and Codex skill directories:
+### Install the skill
 
-```bash
+The installer links the skill directory into Claude Code and Codex. Keep the checkout in place. To install for one project, pass its skills directory explicitly.
+
+```sh
 ./scripts/install-skills.sh
-```
-
-Or pass custom target directories (e.g., workspace `.agents/skills`):
-
-```bash
+# Or choose one or more destinations
 ./scripts/install-skills.sh /path/to/project/.agents/skills
 ```
 
----
+### Compare review methods
 
-## Adding a New Playbook
+The [evaluation suite](evals/README.md) includes 12 synthetic cases, a grading rubric and a scorer. Compare a generic prompt, a structured prompt, the original skill and the revised skill under the same conditions. In the [first pilot](evals/results/pilot.md), all four methods found all six defects in the development cases. The sample was too small to establish a winner.
 
-1. Copy [`playbooks/_template.md`](playbooks/_template.md) to `playbooks/<slug>.md`.
-2. Ground every mental model in a **Core Question**, concrete **What it catches** examples, and a **Probe** someone can run—no abstract filler.
-3. If the playbook should also be invokable as an agent workflow, add `skills/<slug>/SKILL.md`, symlink the playbook next to it as `playbook.md`, and index both in the table above.
+### Contribute
 
-## License
+Use Python 3.11+ and a Git checkout with history for the checks below. The scripts use the standard library.
 
-[MIT](LICENSE)
+```sh
+python3 scripts/catalog.py --write
+python3 scripts/catalog.py
+python3 examples/test_decisions.py -v
+python3 -B -m unittest discover -s evals
+```
+
+Edit the [canonical playbook](playbooks/engineering-review-lenses.md) and regenerate the index when headings change. A new lens should address a distinct failure that existing probes miss. Include a false positive and say what observation would change the decision. For another playbook, start from the [template](playbooks/_template.md) and follow the [contributor guidelines](AGENTS.md).
+
+[MIT license](LICENSE)
