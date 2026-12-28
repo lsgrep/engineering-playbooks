@@ -1,20 +1,18 @@
-# <Playbook Title>
+# <Playbook title>
 
-<One-paragraph thesis explaining why default heuristics or generic prompts fall short here, and what shift in framing this playbook enforces.>
+<Which decision does this playbook support? Describe the promise, the affected users and how to choose the scope.>
 
----
+## 1. <Category>
 
-## 1. <Category Name>
+### <Lens name> *(<Attribution if useful>)*
+- **Core Question** <What claim can you challenge?>
+- **What it catches** <Give a concrete trigger and consequence. Link any public incident to its original report.>
+- **Probe** <Describe a safe, reproducible check, an expected observation and a control.>
+- **False positives** <When could that observation be acceptable or misleading?>
+- **Decision rule** <What evidence justifies acting, keeping the design or investigating further?>
 
-### <Lens / Mental Model Name> *(<Origin or Attribution>)*
-- **Core Question:** <The single sharp question that interrogates the premise.>
-- **What it catches:** <Concrete failure modes, anti-patterns, or real production examples.>
-- **Probe:** <The cheapest check that turns the question into evidence.>
+## 2. Prompt recipes
 
----
-
-## 2. Ready-to-Use Prompt Recipes
-
-| Goal | Prompt Template |
+| Goal | Prompt |
 |---|---|
-| **<Goal>** | *"<Actionable prompt combining 2–3 specific lenses from above>"* |
+| <Decision> | <Request a focused check, a counterargument and evidence that would change the decision.> |
