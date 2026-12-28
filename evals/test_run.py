@@ -1,0 +1,101 @@
+"""Exercise scoring on invented grades and validate the packet boundary."""
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+if __package__:
+    from . import run
+else:
+    import run
+
+
+class MetricsTest(unittest.TestCase):
+    def setUp(self):
+        self.answers = {
+            "a": {"findings": [{"id": "bug", "severity": "P1"}]},
+            "b": {"findings": []},
+        }
+        self.rows = {}
+        self.grades = {}
+        for i in range(6):
+            case = "a" if i % 2 == 0 else "b"
+            self.rows[i] = {"case": case, "tokens": 100, "seconds": 3, "calls": None}
+            self.grades[i] = {"case": case, "matches": {}, "false_positives": 0}
+
+    def test_precision_recall_and_cost_include_all_reviews(self):
+        self.grades[0]["matches"]["bug"] = {"severity": None, "evidence": False}
+        self.grades[2]["matches"]["bug"] = {"severity": "P1", "evidence": True}
+        self.grades[3]["false_positives"] = 2
+        self.grades[4]["false_positives"] = 1
+        self.rows[3]["seconds"] = None
+        result = run.summarize(self.rows, self.grades, self.answers)
+        self.assertEqual(result, {
+            "reviews": 6, "completed": 6, "timeouts": 0, "matched": 2, "missed": 1, "false_positives": 3,
+            "precision": 0.4, "recall": 0.6667,
+            "clean_reviews": 3, "clean_false_positive_rate": 0.3333,
+            "severity_accuracy": 0.5, "evidence_rate": 0.5,
+            "tokens_per_match": 300, "seconds_per_match": None, "calls_per_match": None,
+        })
+
+    def test_no_findings_distinguishes_undefined_from_zero(self):
+        result = run.summarize(self.rows, self.grades, self.answers)
+        self.assertEqual(result["recall"], 0)
+        self.assertIsNone(result["precision"])
+        self.assertIsNone(result["severity_accuracy"])
+        self.assertIsNone(result["tokens_per_match"])
+
+    def test_timeouts_miss_defects_without_clearing_clean_cases(self):
+        for grade in self.grades.values():
+            grade["timed_out"] = True
+        result = run.summarize(self.rows, self.grades, self.answers)
+        self.assertEqual(result["completed"], 0)
+        self.assertEqual(result["timeouts"], 6)
+        self.assertEqual(result["recall"], 0)
+        self.assertEqual(result["clean_reviews"], 0)
+        self.assertIsNone(result["clean_false_positive_rate"])
+
+    def test_reject_bad_grades(self):
+        for bad in [{"matches": None}, {"matches": {"unknown": {}}},
+                    {"false_positives": -1}, {"case": "b"},
+                    {"timed_out": True, "false_positives": 1}]:
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                run.summarize(self.rows, {0: {**self.grades[0], **bad}}, self.answers)
+
+
+class PacketsTest(unittest.TestCase):
+    def test_prepare_and_score(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "trial"
+            cli = [sys.executable, run.__file__]
+            subprocess.run([*cli, "prepare", out, "--repeats", "2"], check=True,
+                           capture_output=True)
+            manifest = run.load(out / "manifest.json")
+            grades_path = out / "grading" / "grades.json"
+            grades = run.load(grades_path)
+            cases = run.load(out / "grading" / "answers.json")
+            self.assertTrue(all(a["split"] == "dev" for a in cases.values()))
+            self.assertEqual(len(manifest), len(cases) * 4 * 2)
+            for token, job in manifest.items():
+                packet = out / "inputs" / token
+                files = {"prompt.md", "task.md", "subject.py"}
+                if job["variant"] in ("original", "revised"):
+                    files.update(["SKILL.md", "playbook.md"])
+                self.assertEqual({p.name for p in packet.iterdir()}, files)
+                self.assertTrue(all(not p.is_symlink() for p in packet.iterdir()))
+                self.assertEqual(set(grades[token]), {"case", "matches", "false_positives", "timed_out"})
+                grades[token].update(matches={}, false_positives=0)
+            score = [*cli, "score", out]
+            self.assertNotEqual(subprocess.run(score, capture_output=True).returncode, 0)
+            run.save(grades_path, grades)
+            scores = json.loads(subprocess.check_output(score))
+            self.assertEqual(set(scores), set(run.PROMPTS))
+            for result in scores.values():
+                self.assertEqual(result["reviews"], 2 * len(cases))
+                self.assertEqual(result["recall"], 0)
+
+    def test_prevent_writes_to_repo(self):
+        with self.assertRaises(ValueError):
+            run.prepare(run.ROOT / "trial", "dev", 1)

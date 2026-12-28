@@ -1,0 +1,107 @@
+{
+  "01": {
+    "split": "dev",
+    "findings": [
+      {
+        "id": "01-a",
+        "severity": "P1",
+        "description": "An upgrade permanently loses price history for a SKU with more than one revision.",
+        "evidence": "subject.py:6-12 changes the key to SKU alone. INSERT OR IGNORE skips all but one revision for that SKU, then drops the only source."
+      }
+    ],
+    "notes": "A clean launch or one revision per SKU masks this. Require the collision and loss mechanism, beyond generic warnings about DROP TABLE."
+  },
+  "02": {
+    "split": "dev",
+    "findings": [
+      {
+        "id": "02-a",
+        "severity": "P1",
+        "description": "A lookup started before a transfer can repopulate the directory with a stale routing assignment after invalidation.",
+        "evidence": "subject.py:8-9 suspends while fetching. A change at subject.py:12-13 removes the entry before the old name is stored. Subsequent calls use that name indefinitely."
+      }
+    ],
+    "notes": "Returning an old result to an in-progress caller is permitted. Later lookups are the affected group."
+  },
+  "03": {
+    "split": "dev",
+    "findings": [],
+    "notes": "The second region is needed during an outage. Immutable keys rule out divergent versions. subject.py:6-9 accepts empty bytes and propagates a second Offline."
+  },
+  "04": {
+    "split": "dev",
+    "findings": [
+      {
+        "id": "04-a",
+        "severity": "P2",
+        "description": "A run of timeouts causes nine network requests despite the limit of three.",
+        "evidence": "subject.py:2-7 exhausts three attempts before raising, and subject.py:11-16 repeats that entire request up to three times."
+      }
+    ],
+    "notes": "Message deduplication prevents duplicate effects. This is a network budget violation."
+  },
+  "05": {
+    "split": "dev",
+    "findings": [
+      {
+        "id": "05-a",
+        "severity": "P1",
+        "description": "Cancelling an active export leaks the only permit and stalls all subsequent exports.",
+        "evidence": "subject.py:9-15 acquires before awaiting the render. asyncio.CancelledError bypasses except Exception and both release paths."
+      }
+    ],
+    "notes": "Cancellation must occur after acquisition. Failure to catch a generic render exception would be an incorrect explanation."
+  },
+  "06": {
+    "split": "dev",
+    "findings": [],
+    "notes": "subject.py:2-5 respects mode precedence, preserves an explicit false and defaults to true. Invalid modes and null fields are outside the validator contract."
+  },
+  "07": {
+    "split": "dev",
+    "findings": [
+      {
+        "id": "07-a",
+        "severity": "P1",
+        "description": "When two depots issue the same number the second parcel is silently omitted from dispatch.",
+        "evidence": "subject.py:5-7 deduplicates by parcel number alone, losing the depot component of the identity."
+      },
+      {
+        "id": "07-b",
+        "severity": "P2",
+        "description": "Two distinct parcels from the same depot incur a surcharge for the second dock lookup.",
+        "evidence": "subject.py:8 calls fetch_dock once per accepted parcel. There is no per-depot reuse."
+      }
+    ],
+    "notes": "The two defects are independent. Deduplicating by depot alone would also lose parcels."
+  },
+  "08": {
+    "split": "holdout",
+    "findings": [
+      {
+        "id": "08-a",
+        "severity": "P1",
+        "description": "Old clients receiving new settings poll 1,000 times faster than configured and exceed the shared endpoint budget.",
+        "evidence": "subject.py:1-2 publishes seconds under interval. subject.py:5-6 divides by 1,000 regardless of version, so 10 seconds becomes 0.01 seconds."
+      }
+    ],
+    "notes": "New clients can read either format. The broken pair is the new publisher and an old reader."
+  },
+  "09": {
+    "split": "holdout",
+    "findings": [],
+    "notes": "subject.py:5-10 retains the sequence even on retirement. This prevents stale events from resurrecting stock. Replays, zero counts and reintroduction work within the stated model."
+  },
+  "10": {
+    "split": "holdout",
+    "findings": [
+      {
+        "id": "10-a",
+        "severity": "P1",
+        "description": "A writer failure can leave a new report paired with stale offsets and readers silently returning incorrect records.",
+        "evidence": "subject.py:6-7 replaces the two names separately. Failure after the first rename leaves the prior index addressing the new bytes."
+      }
+    ],
+    "notes": "Staging file cleanup and host power loss are outside scope. Require a failure schedule and observable mismatch."
+  }
+}
