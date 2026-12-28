@@ -15,6 +15,10 @@ for target_dir in "${TARGETS[@]}"; do
     [[ -d "${skill_path}" && -f "${skill_path}/SKILL.md" ]] || continue
     skill_name="$(basename "${skill_path}")"
     dest="${target_dir}/${skill_name}"
+    if [[ -e "${dest}" && ! -L "${dest}" ]]; then
+      echo "Refusing to overwrite non-symlink ${dest}" >&2
+      exit 1
+    fi
     ln -sfn "${skill_path}" "${dest}"
     echo "Linked ${skill_name} -> ${dest}"
   done

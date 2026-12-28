@@ -35,7 +35,7 @@ def schedule(answers, repeats):
             for r in range(1, repeats + 1)]
 
 
-def prepare(out, split, repeats):
+def prepare(out, split, repeats, baseline_rev=ORIGINAL):
     if out == ROOT or ROOT in out.parents:
         raise ValueError("Choose a new directory outside the repository.")
     if repeats < 1:
@@ -46,7 +46,7 @@ def prepare(out, split, repeats):
     files = {"SKILL.md": SKILL, "playbook.md": PLAYBOOK}
     references = {
         "original": {name: subprocess.check_output(
-            ["git", "show", f"{ORIGINAL}:{path}"], cwd=ROOT
+            ["git", "show", f"{baseline_rev}:{path}"], cwd=ROOT
         ) for name, path in files.items()},
         "revised": {name: (ROOT / path).read_bytes() for name, path in files.items()},
     }
@@ -100,7 +100,9 @@ def summarize(rows, grades, answers):
             raise ValueError(f"{token}: incomplete or invalid grade.")
         expected = {f["id"]: f["severity"] for f in answers[row["case"]]["findings"]}
         for key, match in matches.items():
-            if (key not in expected or match["severity"] not in (None, "P0", "P1", "P2", "P3")
+            if (key not in expected or not isinstance(match, dict)
+                    or "severity" not in match or "evidence" not in match
+                    or match["severity"] not in (None, "P0", "P1", "P2", "P3")
                     or type(match["evidence"]) is not bool):
                 raise ValueError(f"{token}: invalid match {key}.")
             severity += match["severity"] == expected[key]
@@ -151,13 +153,15 @@ if __name__ == "__main__":
     create = commands.add_parser("prepare", help="Create new review packets.")
     create.add_argument("--split", choices=["dev", "paired", "holdout"], default="dev")
     create.add_argument("--repeats", type=int, default=1)
+    create.add_argument("--baseline-rev", default=ORIGINAL,
+                        help="Git revision supplying the baseline skill and playbook.")
     create.add_argument("directory", type=Path)
     commands.add_parser("score", help="Score all grades.").add_argument("directory", type=Path)
     options = cli.parse_args()
     try:
         directory = options.directory.resolve()
         if options.command == "prepare":
-            prepare(directory, options.split, options.repeats)
+            prepare(directory, options.split, options.repeats, options.baseline_rev)
         else:
             score(directory)
     except (ValueError, KeyError, TypeError, OSError, subprocess.CalledProcessError) as error:

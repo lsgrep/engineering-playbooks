@@ -22,7 +22,7 @@ Each repeat gives each case to all four variants. The runner shuffles assignment
 |---|---|
 | Generic | Review this code for important issues. |
 | Structured | Same request, plus concrete regressions, evidence and severity. |
-| Original | Follow the skill and playbook from Git commit `677e169`. |
+| Original | Follow the skill and playbook from Git commit `677e169` (or `--baseline-rev`). |
 | Revised | Follow the skill and playbook from the current working tree. |
 
 Keep the three splits separate. All cases are public and synthetic. They can expose a regression here, but cannot establish general model performance.
