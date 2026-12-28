@@ -1,6 +1,6 @@
 # Engineering Playbooks
 
-A guide for engineers and coding agents reviewing a change. Agents generate code at near-zero cost, making comprehension, verification and operation the bottleneck: demand a compact implementation alongside a sound contract. Cut anything that does not earn its weight, try to break what remains, then check the strongest reason your finding could be wrong.
+Review a pull request by testing what could break. Pick a question from the playbook, run its probe, and check for false positives before reporting a bug. Use it by hand or install the code review skill for Claude Code and Codex.
 
 ## Engineering review lenses
 
@@ -12,11 +12,15 @@ The [catalog](skills/engineering-review-lenses/SKILL.md#60-lenses-in-playbook-or
 
 ### Try a review
 
-An upgrade works on an empty database. What happens when a customer has records that still reference an old table? The [SQLite example](examples/README.md#preserve-history-on-upgrade) reproduces two outcomes. One upgrade fails on startup. The other succeeds and loses history.
+Can a migration succeed and still delete customer reports? Run the [SQLite example](examples/README.md#preserve-history-on-upgrade) with Python 3. It uses in-memory databases and needs no extra packages.
 
 ```sh
-python3 examples/test_decisions.py -v
+git clone https://github.com/lsgrep/engineering-playbooks.git
+cd engineering-playbooks
+python3 examples/test_decisions.py Migration -v
 ```
+
+All three tests should pass. Two reproduce the bug. A saved approval blocks the upgrade, while reports without approvals disappear silently. The third checks that keeping the old tables preserves history across two runs.
 
 For your own change, choose a [review mode](playbooks/engineering-review-lenses.md#review-modes) or [start from a symptom](playbooks/engineering-review-lenses.md#pick-by-symptom). A migration review might start here.
 
