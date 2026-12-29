@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Engineering Review Lenses — Team Slide Deck</title>
+<style>
+  :root {
+    --paper: #F8F7F2;
+    --card: #FFFFFF;
+    --theater: #0F172A;
+    --ink: #1E293B;
+    --muted: #475569;
+    --border: #CBD5E1;
+    --red: #DC2626;
+    --red-bg: #FEF2F2;
+    --red-bd: #FECACA;
+    --green: #15803D;
+    --green-bg: #F0FDF4;
+    --green-bd: #BBF7D0;
+    --blue: #0369A1;
+    --blue-bg: #F0F9FF;
+    --blue-bd: #BAE6FD;
+    --amber: #B45309;
+    --amber-bg: #FFFBEB;
+    --amber-bd: #FDE68A;
+    --code-bg: #1E293B;
+    --code-ink: #F8FAFC;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: var(--theater);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  #viewport {
+    position: fixed;
+    inset: 0 0 44px 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  body.notes-open #viewport { bottom: 156px; }
+
+  #stage {
+    width: 1600px;
+    height: 900px;
+    position: relative;
+    transform-origin: center center;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--paper);
+  }
+
+  .slide {
+    display: none;
+    width: 1600px;
+    height: 900px;
+    padding: 46px 60px 42px;
+    background: var(--paper);
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+  }
+
+  .slide.active { display: flex; }
+
+  /* Header chrome inside slide */
+  .s-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 24px;
+    border-bottom: 2px solid #E2E0D8;
+    padding-bottom: 14px;
+    margin-bottom: 20px;
+    flex-shrink: 0;
+  }
+
+  .eyebrow {
+    display: inline-block;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 5px 12px;
+    border-radius: 6px;
+    margin-right: 12px;
+    vertical-align: middle;
+  }
+
+  .eb-red { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-bd); }
+  .eb-green { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-bd); }
+  .eb-blue { background: var(--blue-bg); color: var(--blue); border: 1px solid var(--blue-bd); }
+  .eb-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-bd); }
+
+  h1 { font-size: 62px; line-height: 1.08; letter-spacing: -0.025em; color: var(--ink); }
+  h2 { font-size: 36px; line-height: 1.15; letter-spacing: -0.02em; color: var(--ink); display: inline; vertical-align: middle; }
+  h3 { font-size: 22px; line-height: 1.25; margin-bottom: 8px; color: var(--ink); }
+
+  .s-num {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  /* Layout helpers */
+  .body-fill {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 18px;
+  }
+
+  .split-vis {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 1.48fr 1fr;
+    gap: 28px;
+    align-items: center;
+  }
+
+  .split-equal {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 26px;
+    align-items: stretch;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+
+  .grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+  }
+
+  .fig-box {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--paper);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .fig-box img {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 10px;
+    border: 1.5px solid #DFDDD4;
+  }
+
+  .stack { display: flex; flex-direction: column; gap: 14px; }
+
+  .card {
+    background: var(--card);
+    border: 1.5px solid #DFDDD4;
+    border-radius: 12px;
+    padding: 18px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .card-red { background: var(--red-bg); border-color: var(--red-bd); }
+  .card-green { background: var(--green-bg); border-color: var(--green-bd); }
+  .card-blue { background: var(--blue-bg); border-color: var(--blue-bd); }
+  .card-amber { background: var(--amber-bg); border-color: var(--amber-bd); }
+
+  p, li {
+    font-size: 19px;
+    line-height: 1.42;
+    color: #334155;
+  }
+
+  ul, ol { padding-left: 22px; display: flex; flex-direction: column; gap: 8px; }
+  strong { color: var(--ink); font-weight: 700; }
+
+  code {
+    font-family: "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+    font-size: 0.88em;
+    background: rgba(15, 23, 42, 0.07);
+    padding: 2px 6px;
+    border-radius: 5px;
+    color: #0F172A;
+  }
+
+  pre {
+    background: var(--code-bg);
+    color: var(--code-ink);
+    font-family: "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+    font-size: 16.5px;
+    line-height: 1.42;
+    padding: 18px 20px;
+    border-radius: 10px;
+    overflow: hidden;
+    white-space: pre;
+  }
+
+  pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+  .c-dim { color: #94A3B8; }
+  .c-bad { color: #FCA5A5; }
+  .c-ok { color: #86EFAC; }
+  .c-kw { color: #7DD3FC; }
+
+  .banner {
+    padding: 13px 20px;
+    border-radius: 10px;
+    font-size: 18.5px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-shrink: 0;
+  }
+
+  .pill-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pill {
+    font-size: 14.5px;
+    font-weight: 600;
+    padding: 4px 11px;
+    border-radius: 999px;
+    background: #EAE8DF;
+    color: var(--ink);
+  }
+
+  table.compact {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--card);
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1.5px solid #DFDDD4;
+  }
+
+  table.compact th, table.compact td {
+    text-align: left;
+    padding: 11px 16px;
+    border-bottom: 1px solid #E2E8F0;
+    font-size: 17.5px;
+    line-height: 1.35;
+  }
+
+  table.compact th {
+    background: #EFECE3;
+    font-size: 15px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+  }
+
+  table.compact tr:last-child td { border-bottom: none; }
+
+  a { color: var(--blue); text-decoration: none; border-bottom: 1px dotted var(--blue); }
+  a:hover { border-bottom-style: solid; }
+
+  /* Title slide hero */
+  .hero {
+    justify-content: center;
+    gap: 32px;
+    padding: 72px 88px;
+  }
+
+  .hero-sub {
+    font-size: 27px;
+    line-height: 1.38;
+    color: var(--muted);
+    max-width: 1220px;
+  }
+
+  .stat-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    margin-top: 10px;
+  }
+
+  .stat-card {
+    background: var(--card);
+    border: 1.5px solid #DFDDD4;
+    border-radius: 12px;
+    padding: 22px 24px;
+  }
+
+  .stat-big { font-size: 42px; font-weight: 800; letter-spacing: -0.03em; color: var(--ink); }
+  .stat-lbl { font-size: 17px; color: var(--muted); margin-top: 4px; }
+
+  /* Bottom presenter toolbar */
+  #toolbar {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    height: 44px;
+    background: #090E1A;
+    border-top: 1px solid #1E293B;
+    color: #CBD5E1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    font-size: 13.5px;
+    z-index: 30;
+    user-select: none;
+  }
+
+  .tb-group { display: flex; align-items: center; gap: 10px; }
+  .tb-btn {
+    background: #1E293B;
+    color: #E2E8F0;
+    border: 1px solid #334155;
+    border-radius: 6px;
+    padding: 4px 11px;
+    font-size: 13px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .tb-btn:hover { background: #334155; }
+
+  #progress {
+    position: fixed;
+    left: 0;
+    bottom: 44px;
+    height: 3px;
+    background: #38BDF8;
+    transition: width 0.18s ease;
+    z-index: 35;
+  }
+  body.notes-open #progress { bottom: 156px; }
+
+  /* Speaker notes drawer */
+  #notes-drawer {
+    display: none;
+    position: fixed;
+    left: 0; right: 0; bottom: 44px;
+    height: 112px;
+    background: #111827;
+    border-top: 1px solid #334155;
+    color: #F1F5F9;
+    padding: 14px 28px;
+    font-size: 16px;
+    line-height: 1.45;
+    overflow-y: auto;
+    z-index: 25;
+  }
+  body.notes-open #notes-drawer { display: block; }
+  #notes-label {
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #38BDF8;
+    margin-bottom: 4px;
+  }
+
+  /* Slide overview grid (G) */
+  #grid-overlay {
+    display: none;
+    position: fixed;
+    inset: 0 0 44px 0;
+    background: rgba(15, 23, 42, 0.96);
+    z-index: 50;
+    overflow-y: auto;
+    padding: 36px 48px;
+  }
+  #grid-overlay.open { display: block; }
+  .grid-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+    gap: 16px;
+    max-width: 1500px;
+    margin: 20px auto 0;
+  }
+  .grid-item {
+    background: #1E293B;
+    border: 1.5px solid #334155;
+    border-radius: 10px;
+    padding: 14px 16px;
+    color: #F8FAFC;
+    cursor: pointer;
+    text-align: left;
+  }
+  .grid-item:hover, .grid-item.current { border-color: #38BDF8; background: #0F172A; }
+  .grid-item .gi-num { font-size: 12px; color: #38BDF8; font-weight: 700; text-transform: uppercase; }
+  .grid-item .gi-title { font-size: 15.5px; font-weight: 600; margin-top: 5px; line-height: 1.3; }
+
+  /* Clean PDF Export via Cmd+P */
+  @page { size: 16in 9in; margin: 0; }
+  @media print {
+    html, body { overflow: visible; background: var(--paper); height: auto; }
+    #viewport { position: static; display: block; }
+    #stage { width: 1600px; height: auto; transform: none !important; box-shadow: none; border-radius: 0; }
+    .slide { display: flex !important; page-break-after: always; break-after: page; }
+    #toolbar, #notes-drawer, #grid-overlay, #progress { display: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div id="viewport">
+  <div id="stage">
+
+    <!-- SLIDE 1: TITLE -->
+    <section class="slide hero active" data-title="Title — Engineering Review Lenses" data-notes="Welcome the team. Frame the core problem: AI coding agents made writing 500 lines of plausible code nearly free, which broke traditional surface-level PR review. Today we walk through our 60 first-principles review lenses.">
+      <div>
+        <span class="eyebrow eb-blue">Engineering Playbooks · Team Guide</span>
+      </div>
+      <div>
+        <h1>Engineering Review Lenses</h1>
+        <p class="hero-sub" style="margin-top:18px;">
+          How to review PRs, architectures, migrations and AI agents by <strong>testing what could break</strong>—questioning premises, running cheap discriminating probes, and collapsing bloat before tuning details.
+        </p>
+      </div>
+      <div class="stat-strip">
+        <div class="stat-card">
+          <div class="stat-big">60</div>
+          <div class="stat-lbl">Falsifiable first-principles lenses</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-big">10</div>
+          <div class="stat-lbl">Domains from Simplicity to AI Agents</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-big">4 Gates</div>
+          <div class="stat-lbl">Premise &amp; harm before micro-tuning</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-big">P0 / P1</div>
+          <div class="stat-lbl">Rating for unjustified generated bloat</div>
+        </div>
+      </div>
+      <div class="banner card-blue">
+        <span>Use <code>←</code> / <code>→</code> or <code>Space</code> to navigate · Press <code>G</code> for slide grid · <code>N</code> for speaker notes · <code>F</code> fullscreen · <code>Cmd+P</code> export PDF</span>
+        <span><a href="visual-guide.md">Read Companion Visual Guide →</a></span>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: CHECKLIST VS LENS -->
+    <section class="slide" data-title="Why Lenses Beat Surface Checklists" data-notes="Ask the room: How many times has a PR review asked for 'more retries and config flags' on code that shouldn't exist? Checklists add weight; a lens runs an experiment that can prove the code unnecessary or broken.">
+      <div class="s-head">
+        <div><span class="eyebrow eb-red">The Shift</span><h2>Why Surface Checklists Fail in an Agent-Assisted Codebase</h2></div>
+        <span class="s-num"></span>
+      </div>
+      <div class="split-vis">
+        <div class="fig-box"><img src="images/02-checklist-vs-lens.jpg" alt="Surface Checklist Review vs First-Principles Lens Review"></div>
+        <div class="stack">
+          <div class="card card-red">
+            <h3>The Checklist Trap</h3>
+            <p>Agents generate 400 lines of wrappers, flags and mock tests in seconds. Asking <em>"Did you add retries and mocks?"</em> piles bandages onto accidental complexity.</p>
+          </div>
+          <div class="card card-green">
+            <h3>The 5-Step Lens Loop</h3>
+            <ol>
+              <li><strong>Promise:</strong> What must hold for the user, and when?</li>
+              <li><strong>Core Question:</strong> Challenge the riskiest premise.</li>
+              <li><strong>Cheapest Probe:</strong> Scratch test, pause, or mutant.</li>
+              <li><strong>False Positive Check:</strong> Could a guard make it safe?</li>
+              <li><strong>Compact Fix:</strong> Collapse bloat; preserve the contract.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: ANATOMY, EVIDENCE & SEVERITY -->
+    <section class="slide" data-title="Evidence Grades & Agent-Era Severity" data-notes="Highlight two team norms: 1) Separate HOW WE KNOW (Measured/Traced/Suspected) from HOW BAD IT HURTS (P0-P3). 2) Agents copy whatever ceremony lives in the repo, so 400 lines doing a 30-line job is a P1 defect, not P3 polish.">
+      <div class="s-head">
+        <div><span class="eyebrow eb-blue">Shared Language</span><h2>Anatomy of a Lens, Evidence Grades &amp; Agent-Era Severity</h2></div>
+        <span class="s-num"></span>
+      </div>
+      <div class="body-fill">
+        <div class="grid-3">
+          <div class="card card-blue">
+            <h3>Measured Evidence</h3>
+            <p>You ran a reproducible test, SQLite reproducer or benchmark yourself. Include the exact command and observed output.</p>
+          </div>
+          <div class="card card-blue">
+            <h3>Traced Evidence</h3>
+            <p>You proved a reachable failure path across specific lines, callers or schema rules—even if prod cannot be mutated safely.</p>
+          </div>
+          <div class="card card-amber">
+            <h3>Suspected (Open Question)</h3>
+            <p>A link is unverified. Never assert it as a bug—list it under <strong>Open Questions</strong> with the exact check that would settle it.</p>
+          </div>
+        </div>
+        <table class="compact">
+          <thead>
+            <tr><th style="width:16%">Priority</th><th style="width:42%">What Qualifies</th><th>Concrete Team Example</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong style="color:var(--red)">P0 · Critical</strong></td><td>Irreversible data loss, auth breach, or <strong>locking accidental complexity into a 1-way boundary</strong></td><td>Dropping customer history, cross-tenant leak, or freezing bloated abstractions into a public API / stored schema</td></tr>
+            <tr><td><strong style="color:#EA580C">P1 · High</strong></td><td>Material correctness/availability break, or <strong>non-compact code where a direct solution fits</strong></td><td>Upgrade loses unapproved drafts, or <strong>400 lines of wrappers, config knobs &amp; swallowed errors for a 30-line job</strong></td></tr>
+            <tr><td><strong>P2 · Medium</strong></td><td>Bounded latency, compute or metered-call waste in <strong>already-compact, contract-sound</strong> code</td><td>Duplicate retry burning a bounded RPC budget, or an uncached batch lookup</td></tr>
+            <tr><td><strong>P3 · Low</strong></td><td>Micro-level polish on compact code with an easy workaround</td><td>Imprecise log message, or a redundant <code>DISTINCT</code> on a primary key</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: THE 4 TRIAGE GATES -->
+    <section class="slide" data-title="The 4 Triage Gates" data-notes="Golden rule of review budget: always run gates top-to-bottom. If Gate 1 says a stage or class hierarchy shouldn't exist, STOP. Never spend 30 minutes reviewing thread safety or cache invalidation on code you're about to delete.">
+      <div class="s-head">
+        <div><span class="eyebrow eb-red">Review Order</span><h2>The Four Triage Gates: Review Top-to-Bottom</h2></div>
+        <span class="s-num"></span>
+      </div>
+      <div class="split-vis">
+        <div class="fig-box"><img src="images/01-triage-gates.jpg" alt="The 4 Triage Gates of Engineering Review"></div>
+        <div class="stack">
+          <div class="card card-red">
+            <h3>Gate 1 · Premise &amp; Compactness (P0–P1)</h3>
+            <p>Should this exist at all? Can 400 lines collapse into 30 direct lines or a static table?</p>
+          </div>
+          <div class="card card-amber">
+            <h3>Gate 2 · Irreversible Harm &amp; Trust (P0–P1)</h3>
+            <p>Can it lose data, act as a Confused Deputy, leak secrets, or break a mixed-version rollout?</p>
+          </div>
+          <div class="card card-blue">
+            <h3>Gate 3 · Contracts, Faults &amp; Verification (P1–P2)</h3>
+            <p>Does compact code hold under cancellation, crash recovery, out-of-order replay, and mutation probes?</p>
+          </div>
+          <div class="card card-green">
+            <h3>Gate 4 · Throughput, Scale &amp; Cost (P2–P3)</h3>
+            <p>Once compact and correct, where do queues hit the utilization knee, stragglers form, or bills climb?</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: §1 ARCHITECTURE PART 1 -->
+    <section class="slide" data-title="§1 Architecture — Accidental Complexity & Data Gravity" data-notes="Walk through Example 1: Teams often build giant reconcilers to clean up corruption created by their own earlier mutable writes. Changing the write to an immutable versioned pointer swap deletes 1,862 lines of code.">
+      <div class="s-head">
+        <div><span class="eyebrow eb-red">§1 Architecture (1/2)</span><h2>Essential vs. Accidental Complexity &amp; Data Gravity</h2></div>
+        <span class="s-num"></span>
+      </div>
+      <div class="split-vis">
+        <div class="fig-box"><img src="images/03-accidental-complexity.jpg" alt="Accidental Complexity vs Essential Design"></div>
+        <div class="stack">
+          <div class="card card-red">
+            <h3>The Patch-on-Patch Proposal</h3>
+            <p>In-place mutable writes leave "ghost keys" on worker crash → team proposes a <strong>1,862-line nightly Spark reconciler</strong> dumping 800 GB across 4 regions.</p>
+          </div>
+          <div class="card card-green">
+            <h3>First-Principles Fix: Remove the Cause</h3>
+            <ul>
+              <li><strong>Essential vs. Accidental:</strong> Write immutable batch prefixes (<code>v=42/</code>) + swap 1 atomic pointer. Reconciler drops to <strong>0 lines</strong>.</li>
+              <li><strong>Data Gravity:</strong> Compute the 2% delta once at the source Delta table before replicating across regions.</li>
+              <li><strong>Illegal States Unrepresentable:</strong> Don't rely on Airflow <code>max_active_runs=1</code> for correctness.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: §1 ARCHITECTURE PART 2 -->
+    <section class="slide" data-title="§1 Architecture — Scale Extremes, Coupling & Chesterton's Fence" data-notes="Test both 0.1x and 100x! A distributed cluster taking 8m to boot for 500 rows fails 0.1x; opening DB pools per partition fails 100x. And before deleting weird legacy guards, remember Debian OpenSSL.">
+      <div class="s-head">
+        <div><span class="eyebrow eb-red">§1 Architecture (2/2)</span><h2>Scale Stress (100× / 0.1×), Coupling &amp; Chesterton's Fence</h2></div>
+        <span class="s-num"></span>
+      </div>
+      <div class="split-vis">
+        <div class="fig-box"><img src="images/09-scale-coupling-chesterton.jpg" alt="Scale Extremes, Coupling and Chesterton's Fence"></div>
+        <div class="stack">
+          <div class="card">
+            <h3>0.1× Shrink &amp; Requirement Provenance</h3>
+            <p>8-minute cluster spin-up for 500 rows (0.2s in Python), or a $14k/mo 5-minute streaming SLA feeding an ML model that retrains <strong>once a day</strong>.</p>
+          </div>
+          <div class="card">
+            <h3>Change Coupling</h3>
+            <p>If 1 pricing rule requires coordinated PRs across 5 microservices, your boundaries match the org chart, not data ownership.</p>
+          </div>
+          <div class="card card-amber">
+            <h3>Chesterton's Fence</h3>
+            <p>Debian silenced a Valgrind warning in OpenSSL (<a href="https://research.swtch.com/openssl" target="_blank">2006–2008</a>) and shrank SSH key entropy to <strong>32,767 keys</strong>. Check <code>git log -S</code> &amp; replay before deleting odd guards!</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 7: §2 SIMPLICITY PART 1 (CODE DUEL: BLOAT) -->
+    <section class="slide" data-title="§2 Simplicity — Collapse Generated Ceremony" data-notes="Point directly at the two code blocks. This runs in examples/test_decisions.py! The 24-line class hierarchy doesn't just waste reader tokens—its 'defensive' try/except silently charges $0 on True, None, and negative numbers!">
+      <div class="s-head">
+        <div><span class="eyebrow eb-red">§2 Simplicity (1/3)</span><h2>Proportional Weight &amp; Parse, Don't Validate</h2></div>
+        <span class="s-num"></span>
+      </div>
+      <div class="split-equal">
+        <div class="card card-red" style="gap:16px;">
+          <div>
+            <h3>Before: Generated Ceremony (P1 Defect + Silent Waiver)</h3>
+            <p style="font-size:17px;margin-bottom:10px;">Contract: 10% fee under $100 (<code>10_000¢</code>), 5% at/above $100; reject non-int or negative.</p>
+          </div>
+<pre><code><span class="c-kw">class</span> FeeRule:
+    <span class="c-kw">def</span> __init__(self, minimum, rate, fallback=0):
+        self.minimum, self.rate, self.fallback = minimum, rate, fallback
+    <span class="c-kw">def</span> matches(self, cents): <span class="c-kw">return</span> cents &gt;= self.minimum
+    <span class="c-kw">def</span> compute(self, cents): <span class="c-kw">return</span> (cents * self.rate) // 100
+
+<span class="c-kw">class</span> GeneratedFeeEngine:
+    <span class="c-kw">def</span> __init__(self, rules=None):
+        self.rules = rules <span class="c-kw">or</span> [FeeRule(10_000, 5), FeeRule(0, 10)]
+    <span class="c-kw">def</span> quote(self, cents):
+        <span class="c-kw">try</span>:
+            <span class="c-kw">for</span> r <span class="c-kw">in</span> self.rules:
+                <span class="c-kw">if</span> r.matches(cents): <span class="c-kw">return</span> r.compute(cents)
+            <span class="c-kw">return</span> 0
+        <span class="c-kw">except</span> Exception:
+            <span class="c-bad">return 0  # Prices -500, None, "10000" &amp; True at $0!</span></code></pre>
+        </div>
+        <div class="card card-green" style="gap:16px;">
+          <div>
+            <h3>After: Direct Implementation (4 Lines, Fails Closed)</h3>
+            <p style="font-size:17px;margin-bottom:10px;">Probe: in Python <code>isinstance(True, int)</code> is <code>True</code> (<code>True == 1</code>)!</p>
+          </div>
+<pre><code><span class="c-kw">def</span> fee_cents(cents: int) -&gt; int:
+    <span class="c-kw">if</span> type(cents) <span class="c-kw">is not</span> int <span class="c-kw">or</span> cents &lt; 0:
+        <span class="c-ok">raise ValueError("cents must be a nonnegative int")</span>
+    <span class="c-kw">return</span> (cents * (5 <span class="c-kw">if</span> cents &gt;= 10_000 <span class="c-kw">else</span> 10)) // 100</code></pre>
+          <div class="card" style="background:#FFFFFF;margin-top:auto;">
+            <h3>Why This Is P1, Not "Style Nitpicking"</h3>
+            <ul>
+              <li>Removes 2 single-caller classes &amp; dead <code>fallback</code> config knobs.</li>
+              <li>Eliminates <strong>4 silent fee-waiver bugs</strong> hidden behind defensive ceremony.</li>
+              <li>Run live: <code>python3 examples/test_decisions.py GeneratedBloat -v</code></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 8: §2 SIMPLICITY PART 2 (CODE DUEL: UNBRAIDING) -->
+    <section class="slide" data-title="§2 Simplicity — Unbraiding Units, Clocks & Lifecycles" data-notes="Count the 5 bugs packed into 8 'easy' lines on the left: dishonest get_* name, mutating caller dict via .pop(), unitless timeout (Mars Climate Orbiter!), local datetime.now(), and leaked semaphore on CancelledError.">
+      <div class="s-head">
+        <div><span class="eyebrow eb-red">§2 Simplicity (2/3)</span><h2>Simple vs. Easy, Honest Units &amp; Resource Lifecycles</h2></div>
+        <span class="s-num"></span>
+      </div>
+      <div class="split-equal">
+        <div class="card card-red" style="gap:16px;">
+          <div>
+            <h3>Before: 5 Bugs Braided Into One "Easy" Handler</h3>
+            <p style="font-size:17px;">Requires DB, async loop &amp; frozen system clock just to test 1 validation rule.</p>
+          </div>
+<pre><code><span class="c-bad">async def get_export_plan(payload: dict):</span>
+    <span class="c-kw">await</span> export_sem.acquire()
+    <span class="c-bad">tier = payload.pop("tier", "free")</span>   <span class="c-dim"># 1. Mutates caller's dict!</span>
+    <span class="c-bad">timeout = payload.get("timeout", 30)</span> <span class="c-dim"># 2. Seconds or ms?!</span>
+    <span class="c-bad">now = datetime.now()</span>                 <span class="c-dim"># 3. Local TZ / DST bug!</span>
+
+    <span class="c-dim"># 4. CancelledError or DB error leaks export_sem forever!</span>
+    rows = <span class="c-kw">await</span> db.fetch_plan(tier, timeout, now)
+    export_sem.release()
+    <span class="c-kw">return</span> rows</code></pre>
+          <p style="font-size:16.5px;">NASA lost the <a href="https://llis.nasa.gov/llis_lib/pdf/1009464main1_0641-mr.pdf" target="_blank">1999 Mars Climate Orbiter</a> to unitless <code>lbf·s</code> vs <code>N·s</code>.</p>
+        </div>
+        <div class="card card-green" style="gap:16px;">
+          <div>
+            <h3>After: Pure Functional Core + Scoped Shell</h3>
+            <p style="font-size:17px;">Plain data in/out for rules; lexical <code>async with</code> guarantees release.</p>
+          </div>
+<pre><code><span class="c-ok">def build_query(tier: str, timeout_ms: int, now_utc: datetime):</span>
+    <span class="c-kw">if not</span> (1 &lt;= timeout_ms &lt;= 60_000):
+        <span class="c-kw">raise</span> ValueError(<span class="c-ok">"timeout_ms must be 1..60000"</span>)
+    deadline = now_utc + timedelta(milliseconds=timeout_ms)
+    <span class="c-kw">return</span> PlanQuery(tier=tier, deadline_utc=deadline)
+
+<span class="c-ok">async def fetch_export_plan(payload: Mapping[str, Any], now_utc: datetime):</span>
+    q = build_query(str(payload.get(<span class="c-ok">"tier"</span>, <span class="c-ok">"free"</span>)),
+                    int(payload.get(<span class="c-ok">"timeout_ms"</span>, 30_000)), now_utc)
+    <span class="c-ok">async with export_sem:</span>  <span class="c-dim"># Safe on return, raise &amp; cancel</span>
+        <span class="c-kw">return await</span> db.execute(q)</code></pre>
+          <p style="font-size:16.5px;"><strong>Probe:</strong> Test <code>build_query</code> with plain values—zero mocks, DB or clock patches!</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 9: §2 SIMPLICITY PART 3 -->
+    <section class="slide" data-title="§2 Simplicity — Deep Modules & Could This Be Data?" data-notes="Two classic design lenses: Ousterhout's Deep Modules (narrow top interface hiding real complexity vs boolean-flag shallow wrappers) and Rob Pike's Rule of Least Power (static tables beat 300-line if/else AND beat Turing-complete YAML).">
+      <div class="s-head">
+        <div><span class="eyebrow eb-red">§2 Simplicity (3/3)</span><h2>Deep Modules vs. Shallow Wrappers &amp; Rule of Least Power</h2></div>
+        <span class="s-num"></span>
+      </div>
+      <div class="split-vis">
+        <div class="fig-box"><img src="images/10-deep-modules-and-data.jpg" alt="Deep Modules and Could This Be Data"></div>
+        <div class="stack">
+          <div class="card">
+            <h3>Deep Modules Beat Flag-Ridden Wrappers</h3>
+            <p>When a helper grows <code>is_batch=True, skip_check=False, legacy_mode=True</code> (<a href="https://sandimetz.com/blog/2016/1/20/the-wrong-abstraction" target="_blank">wrong abstraction</a>), re-separate the flows and hide retries/serialization behind a narrow contract.</p>
+          </div>
+          <div class="card card-green">
+            <h3>Could This Be Data?</h3>
+            <p>Replace 150 lines of nested permission <code>if/else</code> with a 6-row static dict/table—and move YAML back into real code the moment it grows <code>{{ if }}</code> loops and variables.</p>
+          </div>
+          <div class="card">
+            <h3>Gall's Law &amp; Substitutability</h3>
+            <p>Prove a single-node walking skeleton before sharding; test caches and fakes against the <strong>same edge-case contract suite</strong> as the real store.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 10: §3 DISTRIBUTED SYSTEMS PART 1 -->
+    <section class="slide" data-title="§3 Distributed Correctness — Interleavings & Fencing" data-notes="Trace the 5 numbered steps on the timeline slowly. Reader A isn't buggy on its own, and Writer B isn't buggy on its own—the bug lives in the pause between check and set! Same mechanism as the Oct 2025 AWS DynamoDB DNS outage.">
+      <div class="s-head">
+        <div><span class="eyebrow eb-amber">§3 Distributed Systems (1/2)</span><h2>Interleavings &amp; Check-Then-Act: Stale Overwrites</h2></div>
+        <span class="s-num"></span>
+      </div>
+      <div class="split-vis">
+        <div class="fig-box"><img src="images/04-interleaving-race.jpg" alt="Interleavings Stale Cache Sequence"></div>
+        <div class="stack">
+          <div class="card card-red">
+            <h3>The Check-Then-Act Window</h3>
+            <p><code>Reader A</code> misses cache, loads <code>v1</code>, and hits a GC stall. <code>Writer B</code> commits <code>v2</code>, deletes cache, and confirms <strong>200 OK</strong>. <code>Reader A</code> wakes up and writes stale <code>v1</code> for 1 hour!</p>
+            <p style="font-size:16.5px;">Same mechanism: <a href="https://aws.amazon.com/message/101925/" target="_blank">Oct 2025 AWS DynamoDB DNS outage</a> (stalled enactor overwrote newer plan).</p>
+          </div>
+          <div class="card card-green">
+            <h3>Two First-Principles Fixes</h3>
+            <ol>
+              <li><strong>Delete-First check:</strong> At <code>50 req/s × 1 ms = 0.05</code> concurrent DB calls (Little's Law), delete the cache!</li>
+              <li><strong>Fencing / Generation token:</strong> <code>DEL</code> advances a surviving generation; fill uses <code>set_if_gen_matches</code>.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 11: §3 DISTRIBUTED SYSTEMS PART 2 -->
+    <section class="slide" data-title="§3 Distributed Correctness — Pre-Mortems, E2E & Monotonicity" data-notes="Ask: What happens if SIGKILL hits between line N and line N+1? And what happens when someone reruns yesterday's Airflow DAG after today's already succeeded?">
+      <div class="s-head">
+        <div><span class="eyebrow eb-amber">§3 Distributed Systems (2/2)</span><h2>Adversarial Pre-Mortem, End-to-End &amp; Monotonicity</h2></div>
+        <span class="s-num"></span>
+      </div>
+      <div class="split-vis">
+        <div class="fig-box"><img src="images/11-pre-mortem-e2e-monotonicity.jpg" alt="Pre-Mortem, End-to-End and Monotonicity"></div>
+        <div class="stack">
+          <div class="card card-red">
+            <h3>Jepsen Pre-Mortem &amp; End-to-End</h3>
+            <ul>
+              <li>Writing <code>_SUCCESS</code> before Parquet shards finish turns a mid-job <code>SIGKILL</code> into silent 50% data loss.</li>
+              <li>A broker's <code>200 OK</code> only proves enqueueing—verify delivery at the final store (<a href="https://web.mit.edu/Saltzer/www/publications/endtoend/endtoend.pdf" target="_blank">End-to-End Argument</a>).</li>
+            </ul>
+          </div>
+          <div class="card card-green">
+            <h3>Monotonicity at the Storage Boundary</h3>
+            <p>Never rely on scheduler ordering alone. Guard writes at the single source of truth:</p>
+            <p><code>WHERE EXCLUDED.event_ts &gt;= features.event_ts</code></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 12: §4 PERFORMANCE PART 1 -->
+    <section class="slide" data-title="§4 Performance — Work Amplification, Little's Law & The Knee" data-notes="Two quantitative models every engineer on the team should know by heart: Little's Law (L = lambda * W) explains why adding CPU cores to an RTT-starved worker does nothing; 1/(1-rho) explains why 90% CPU pools explode during bursts.">
+      <div class="s-head">
+        <div><span class="eyebrow eb-blue">§4 Performance (1/2)</span><h2>Work Amplification, Little's Law &amp; The Utilization Knee</h2></div>
+        <span class="s-num"></span>
+      </div>
+      <div class="split-vis">
+        <div class="fig-box"><img src="images/05-performance-and-knee.jpg" alt="Work Amplification and Utilization Knee"></div>
+        <div class="stack">
+          <div class="card card-blue">
+            <h3>Little's Law (<code>L = λW</code>)</h3>
+            <p>Worker at <strong>4% CPU</strong> with <code>L = 1</code> sync RPC over <code>W = 20 ms</code> RTT caps at <code>50 batches/s</code>. Doubling vCPUs saves 0s; pipelining <code>L = 8</code> async calls lifts throughput <strong>~8×</strong> on 1 core.</p>
+          </div>
+          <div class="card card-amber">
+            <h3>Utilization Knee (<code>1 / (1 − ρ)</code> in M/M/1*)</h3>
+            <p>At <code>70%</code> utilization: <strong>3.3×</strong> service time. At <code>90%</code>: <strong>10×</strong>—and 1-of-3 zone failover pushes <code>ρ &gt; 1.0</code> into unbounded queues! Cut 400× byte amplification before shaving headroom.</p>
+            <p style="font-size:14.5px;color:var(--muted);">*Assumes Poisson arrivals, 1 server, exp. service, unbounded queue; replay real bursts.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 13: §4 PERFORMANCE PART 2 -->
+    <section class="slide" data-title="§4 Performance — Critical Path, Skew & Cold-Start Waste" data-notes="Before optimizing any function, draw the critical path! Speeding up a 30-second worker when Worker 4 is stuck for 8m30s on a hot key saves zero wall-clock time. And check how much of your batch window is just cluster spin-up.">
+      <div class="s-head">
+        <div><span class="eyebrow eb-blue">§4 Performance (2/2)</span><h2>Critical Path, Hot-Key Skew &amp; Cold-Start Overhead</h2></div>
+        <span class="s-num"></span>
+      </div>
+      <div class="split-vis">
+        <div class="fig-box"><img src="images/12-critical-path-and-coldstart.jpg" alt="Critical Path, Skew and Cold Start Overhead"></div>
+        <div class="stack">
+          <div class="card">
+            <h3>Critical Path &amp; Hot-Key Skew</h3>
+            <p>99 executors finish in 30s and wait 8 minutes on 1 hot key (<code>merchant_id = NULL</code> or mega-tenant). Filter <code>NULL</code>s and salt heavy hitters instead of adding nodes.</p>
+          </div>
+          <div class="card">
+            <h3>Cold-Start &amp; Control-Plane Waste</h3>
+            <p>Launching 18 separate batch clusters across phases burns <strong>11m spinning up VMs &amp; listing buckets</strong> for <strong>1m of I/O</strong>. Reuse one warm session.</p>
+          </div>
+          <div class="card card-blue">
+            <h3>Mechanical Sympathy &amp; USE Method</h3>
+            <p>Sort batch mutations by tablet prefix, share gRPC channels, and check <strong>U</strong>tilization, <strong>S</strong>aturation &amp; <strong>E</strong>rrors across memory, disk, network and quotas.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 14: §5 ECONOMICS & DAY-2 OPS -->
+    <section class="slide" data-title="§5 Economics & Day-2 Operations — Tokens, 3 AM Test & Bulkheads" data-notes="Remind the team: AI makes generating a custom distributed scheduler free at 2 PM on Tuesday—and brutal at 3 AM on Sunday when it pages someone who didn't write it.">
+      <div class="s-head">
+        <div><span class="eyebrow eb-blue">§5 Economics &amp; Day-2 Ops</span><h2>Innovation Tokens, The 3 AM Test &amp; Blast Radius</h2></div>
+        <span class="s-num"></span>
+      </div>
+      <div class="split-vis">
+        <div class="fig-box"><img src="images/13-day2-ops-and-blast-radius.jpg" alt="Day-2 Operations, Innovation Tokens and Blast Radius"></div>
+        <div class="stack">
+          <div class="card card-amber">
+            <h3>Carrying Cost &amp; ~3 Innovation Tokens</h3>
+            <p>Agents make custom queues and schedulers trivial to generate on Day 1 and no cheaper to operate on Day 2 (<a href="https://mcfunley.com/choose-boring-technology" target="_blank">Choose Boring Technology</a>).</p>
+          </div>
+          <div class="card card-red">
+            <h3>The 3 AM Incident Test</h3>
+            <p>Can an unfamiliar on-call recover safely using only the runbook—without holding 4 repos and hidden flags in their head?</p>
+          </div>
+          <div class="card card-green">
+            <h3>Blast Radius &amp; Unit Economics</h3>
+            <p>Isolate tenant IAM prefixes, pool quotas and scan-byte circuit breakers so 1 bad SQL query cannot starve neighbors or spike spend 100×.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 15: §6 OVERLOAD PART 1 -->
+    <section class="slide" data-title="§6 Overload & Recovery — Metastable Retry Storms" data-notes="Walk through the 4 x 4 x 4 = 64 math! This is why major cloud outages stay down for hours after a 5-second database blip heals: the system's own retries and unbounded queues keep goodput pinned near zero.">
+      <div class="s-head">
+        <div><span class="eyebrow eb-red">§6 Overload &amp; Recovery (1/2)</span><h2>Metastable Failure &amp; Backpressure</h2></div>
+        <span class="s-num"></span>
+      </div>
+      <div class="split-vis">
+        <div class="fig-box"><img src="images/06-metastable-retry-storm.jpg" alt="Metastable Failure and Stacked Retries"></div>
+        <div class="stack">
+          <div class="card card-red">
+            <h3>Why Outages Outlive Their Trigger</h3>
+            <p>3 tiers each attempting 4 times turn <strong>1 user tap into 64 DB queries</strong> (<a href="https://sre.google/sre-book/addressing-cascading-failures/" target="_blank">Google SRE</a>). Unbounded queues fill with timed-out work, keeping goodput near 0% (<a href="https://aws.amazon.com/message/101925/" target="_blank">AWS EC2 Oct 2025</a>).</p>
+          </div>
+          <div class="card card-green">
+            <h3>Break the Feedback Loop</h3>
+            <ul>
+              <li><strong>Single-layer retry</strong> + 10% per-process retry token bucket.</li>
+              <li><strong>Bounded queues</strong> returning fast <code>503 Retry-After</code>.</li>
+              <li><strong>Deadline propagation:</strong> drop requests whose caller already timed out before touching the DB.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 16: §6 OVERLOAD PART 2 -->
+    <section class="slide" data-title="§6 Overload & Recovery — Static Stability & Ruin-and-Restore" data-notes="Two powerful recovery questions: 1) If our flag/config service dies right now, do running workers keep serving? (Facebook 2021 couldn't even badge into rooms or reach repair tools!) 2) When did we last time a full restore + checksum check? (GitLab 2017 empty backup bucket!).">
+      <div class="s-head">
+        <div><span class="eyebrow eb-red">§6 Overload &amp; Recovery (2/2)</span><h2>Static Stability &amp; Rehearsed Ruin-and-Restore</h2></div>
+        <span class="s-num"></span>
+      </div>
+      <div class="split-vis">
+        <div class="fig-box"><img src="images/14-static-stability-ruin-restore.jpg" alt="Static Stability and Ruin and Restore"></div>
+        <div class="stack">
+          <div class="card card-green">
+            <h3>Static Stability</h3>
+            <p>Data-plane workers should keep serving on <strong>last-known-good local config/keys</strong> when control planes blip—and repair tools must never depend on the broken network (<a href="https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/" target="_blank">Facebook 2021</a>).</p>
+          </div>
+          <div class="card card-amber">
+            <h3>Ruin &amp; Restore</h3>
+            <p>A backup script is not recovery (<a href="https://about.gitlab.com/blog/2017/02/10/postmortem-of-database-outage-of-january-31/" target="_blank">GitLab's 2017 backup bucket was empty</a>). Keep immutable cross-account snapshots and <strong>time full restore + row validation</strong> against RTO &amp; RPO.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 17: §7 CHANGE & EVOLUTION PART 1 -->
+    <section class="slide" data-title="§7 Evolution & §8 Security — Mixed-Version Rollout & Confused Deputy" data-notes="Show how staging's empty database lies during migrations! In examples/test_decisions.py, DROP TABLE crashes if approvals exist, and silently deletes customer drafts if approvals don't exist.">
+      <div class="s-head">
+        <div><span class="eyebrow eb-amber">§7 Evolution &amp; §8 Trust</span><h2>Mixed-Version Windows &amp; Confused Deputy Boundaries</h2></div>
+        <span class="s-num"></span>
+      </div>
+      <div class="split-vis">
+        <div class="fig-box"><img src="images/07-evolution-and-security.jpg" alt="Mixed-Version Window and Confused Deputy"></div>
+        <div class="stack">
+          <div class="card card-red">
+            <h3>The "Clean" Migration That Deletes Drafts</h3>
+            <p><code>DROP TABLE revisions, approvals, reports</code> passes on empty CI DBs, crashes on approved rows, and <strong>silently wipes unapproved drafts</strong>! (<a href="https://www.sec.gov/files/litigation/admin/2013/34-70694.pdf" target="_blank">Knight Capital lost $460M</a> in a 45m mixed-version window.)</p>
+          </div>
+          <div class="card card-green">
+            <h3>Expand → Migrate → Contract &amp; Scoped Authority</h3>
+            <ul>
+              <li>Deploy v1+v2 readers first; retire v1 only after rollback clears.</li>
+              <li><strong>Confused Deputy:</strong> Never run user-supplied <code>req.org_id</code> or webhook URLs under wildcard admin IAM credentials.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 18: §7 CHANGE & EVOLUTION PART 2 -->
+    <section class="slide" data-title="§7 Change & Evolution — Data Is a Deploy & Hyrum's Law" data-notes="Point out that the three biggest global outages of 2024-2025—CrowdStrike, Google Cloud, and Cloudflare—all had the EXACT same root cause: data/policy files pushed globally without code canary gates!">
+      <div class="s-head">
+        <div><span class="eyebrow eb-amber">§7 Change &amp; Evolution</span><h2>Data Is a Deploy, Hyrum's Law &amp; One-Way Doors</h2></div>
+        <span class="s-num"></span>
+      </div>
+      <div class="split-vis">
+        <div class="fig-box"><img src="images/15-data-deploy-hyrums-law.jpg" alt="Data Is a Deploy and Hyrum's Law"></div>
+        <div class="stack">
+          <div class="card card-red">
+            <h3>Data Is a Deploy (2024–2025 Global Pattern)</h3>
+            <p><a href="https://www.crowdstrike.com/en-us/blog/falcon-content-update-preliminary-post-incident-report/" target="_blank">CrowdStrike (Jul '24)</a>, <a href="https://status.cloud.google.com/incidents/ow5i3PPK96RduMcb1SsW" target="_blank">GCP (Jun '25)</a> and <a href="https://blog.cloudflare.com/18-november-2025-outage/" target="_blank">Cloudflare (Nov '25)</a> all crashed globally when config/rule files hit 100% of machines at once. <strong>Validate &amp; canary config like code!</strong></p>
+          </div>
+          <div class="card">
+            <h3>Hyrum's Law &amp; Door Reversibility</h3>
+            <p>Callers quietly depend on error wording and implicit row order (<a href="https://go.dev/doc/go1#iteration" target="_blank">Go 1 randomized maps</a>). Spend heavy review on <strong>one-way doors</strong> (wire schemas, row keys, public IDs), not two-way internal helpers.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 19: §8 SECURITY & PRIVACY -->
+    <section class="slide" data-title="§8 Security & Trust — Supply Chain, Stolen Keys & Toxic Data" data-notes="Ask two concrete questions on security reviews: 1) Who outside our company can alter code in our CI build without a PR? (tj-actions mutable tags hit 23,000 repos!) 2) What would we lose if we never stored/logged this PII field in the first place?">
+      <div class="s-head">
+        <div><span class="eyebrow eb-red">§8 Security &amp; Trust</span><h2>Transitive Trust, Stolen Key Drills &amp; Toxic Data</h2></div>
+        <span class="s-num"></span>
+      </div>
+      <div class="split-vis">
+        <div class="fig-box"><img src="images/16-supply-chain-toxic-data.jpg" alt="Transitive Trust, Stolen Keys and Toxic Data"></div>
+        <div class="stack">
+          <div class="card card-red">
+            <h3>Transitive Trust &amp; Stolen Keys</h3>
+            <ul>
+              <li>Mutable <code>action@v2</code> tags let external owners ship unreviewed code (<a href="https://github.com/advisories/GHSA-mrrh-fwg8-r2c3" target="_blank"><code>tj-actions</code> March 2025</a>). Pin 40-char commit SHAs!</li>
+              <li>Replace shared static CI keys (<a href="https://circleci.com/blog/jan-4-2023-incident-report/" target="_blank">CircleCI 2022</a>) with <code>&lt;15m</code> job-scoped OIDC tokens.</li>
+            </ul>
+          </div>
+          <div class="card card-green">
+            <h3>Toxic Data Minimization</h3>
+            <p>Raw PII logged "just in case" fans out into logs, staging dumps, S3 snapshots &amp; embeddings where <code>DELETE FROM users</code> misses 4 copies. Redact at entry.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 20: §9 EVIDENCE & VERIFICATION -->
+    <section class="slide" data-title="§9 Evidence & Verification — Goodhart, Mutations & Lineage" data-notes="Green CI and green dashboards only prove what they actually measure! Show the Goodhart trap (timing after a 45s queue reports 4ms p99!) and Explain One Row (stamping input/code/rule versions so you never deploy print statements to debug an invoice).">
+      <div class="s-head">
+        <div><span class="eyebrow eb-blue">§9 Evidence &amp; Verification</span><h2>Goodhart's Law, Cheapest Disproof &amp; Explain One Row</h2></div>
+        <span class="s-num"></span>
+      </div>
+      <div class="split-vis">
+        <div class="fig-box"><img src="images/17-goodhart-disproof-lineage.jpg" alt="Goodhart's Law, Cheapest Disproof and Explain One Row"></div>
+        <div class="stack">
+          <div class="card card-red">
+            <h3>Near-Miss Pass &amp; Goodhart's Law</h3>
+            <ul>
+              <li><strong>Mutation probe:</strong> Flip 1 branch or return <code>None</code>—if CI still passes (<code>assert len(rows) == 2</code>), the test is hollow.</li>
+              <li><strong>Goodhart:</strong> Timing handlers <em>after</em> a 45s queue reports <code>4ms</code> green while users time out (<a href="https://metr.org/blog/2025-06-05-recent-reward-hacking/" target="_blank">METR reward hacking</a>).</li>
+            </ul>
+          </div>
+          <div class="card card-green">
+            <h3>Cheapest Disproof &amp; Explain One Row</h3>
+            <p>Run a 2-day falsification benchmark before a 6-month build; stamp <code>(event_id, code_sha, rule_ver, snapshot_id)</code> to explain any single row without redeploying.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 21: §10 AI & AGENT SYSTEMS -->
+    <section class="slide" data-title="§10 AI & Agent Systems — Lethal Trifecta & Determinism" data-notes="Three non-negotiable rules for AI features: 1) Never call an LLM where exit_code == 0 or deterministic code gives one exact answer. 2) Cut at least one leg of the Lethal Trifecta outside the model. 3) Put deterministic checks between steps and blind the reviewer judge.">
+      <div class="s-head">
+        <div><span class="eyebrow eb-red">§10 AI &amp; Agent Systems</span><h2>Gray Failure, Lethal Trifecta &amp; Compounding Error</h2></div>
+        <span class="s-num"></span>
+      </div>
+      <div class="split-vis">
+        <div class="fig-box"><img src="images/08-verification-and-agents.jpg" alt="Verification Blind Spots and AI Agent Guardrails"></div>
+        <div class="stack">
+          <div class="card card-green">
+            <h3>Could This Be Code?</h3>
+            <p>Checking <code>"PASS" in log</code> (or asking an LLM) passes when shard 2 dies with <code>SIGKILL (-9)</code>. <code>return exit_code == 0</code> is 1 line, $0, and unbreakable.</p>
+          </div>
+          <div class="card card-red">
+            <h3>The Lethal Trifecta (Enforce Outside the Model!)</h3>
+            <p>Never give one agent <strong>Private Data + Untrusted Text + External Egress</strong> (<a href="https://invariantlabs.ai/blog/mcp-github-vulnerability" target="_blank">GitHub MCP exploit, May 2025</a>). System prompts are not auth boundaries.</p>
+          </div>
+          <div class="card">
+            <h3>Compounding Error (<code>0.95ⁿ</code>) &amp; Independent Judge</h3>
+            <p>20 unverified steps at 95%/step drop to <strong>36%</strong> completion. Add code checkpoints and grade PRs with a judge blinded to the author's rationale (<a href="https://arxiv.org/abs/2404.13076" target="_blank">self-preference bias</a>).</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 22: PAIRED CONTRACT — WHEN TO REPORT NO FINDING -->
+    <section class="slide" data-title="Reviewer Discipline — When to Report No Finding" data-notes="Crucial cultural point for the team: A great lens reviewer is NOT a noise cannon! Look at how identical SQL or Python code is a P1 bug under one contract and a clean NO FINDING under another. Checking false positives prevents review fatigue.">
+      <div class="s-head">
+        <div><span class="eyebrow eb-green">Reviewer Discipline</span><h2>False-Positive Control: The Contract Decides the Verdict</h2></div>
+        <span class="s-num"></span>
+      </div>
+      <div class="split-equal">
+        <div class="card card-green" style="gap:16px;">
+          <div>
+            <h3>Case A: Clean Review / P3 Micro-Polish</h3>
+            <p>Schema: <code>CREATE TABLE reports (id INTEGER PRIMARY KEY, body TEXT)</code></p>
+          </div>
+<pre><code><span class="c-dim">-- Diff removes DISTINCT on primary key projection:</span>
+- SELECT DISTINCT id FROM reports ORDER BY id;
++ SELECT id FROM reports ORDER BY id;</code></pre>
+          <div class="card" style="background:#FFFFFF;margin-top:auto;">
+            <h3>Lens Verdict: Safe Simplification (No Bug)</h3>
+            <p><code>id</code> is the single-table <code>PRIMARY KEY</code>, so duplicates are structurally impossible. Removing <code>DISTINCT</code> preserves exact output across all valid states.</p>
+          </div>
+        </div>
+        <div class="card card-red" style="gap:16px;">
+          <div>
+            <h3>Case B: Identical Simplification Breaks Contract!</h3>
+            <p>Same table—two draft reports share <code>body = 'draft'</code>:</p>
+          </div>
+<pre><code><span class="c-dim">-- Diff removes DISTINCT on non-unique column:</span>
+- SELECT DISTINCT body FROM reports;
++ SELECT body FROM reports;</code></pre>
+          <div class="card" style="background:#FFFFFF;margin-top:auto;">
+            <h3>Lens Verdict: P1 Contract Regression</h3>
+            <p>Returns <code>[('draft',), ('draft',)]</code> instead of unique template bodies <code>[('draft',)]</code>. Same 1-word diff, opposite verdict—<strong>always test against the schema/contract before filing a bug!</strong></p>
+          </div>
+        </div>
+      </div>
+      <div class="banner card-amber">
+        <span><strong>Rule of Trust:</strong> If no finding survives your false-positive countercheck, report <strong>No Finding</strong> + scope &amp; untested paths. Never invent nitpicks to look thorough.</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 23: AI ECONOMICS & WHEN LENSES DISAGREE -->
+    <section class="slide" data-title="§10–11 Context Economics & When Lenses Disagree" data-notes="Show how senior engineers resolve disagreements in PR threads: when one person cites Delete-First and another cites Chesterton's Fence, stop debating opinions and run the 10-minute discriminating probe!">
+      <div class="s-head">
+        <div><span class="eyebrow eb-amber">§10–11 Tradeoffs</span><h2>AI Context Economics &amp; Settling Competing Lenses</h2></div>
+        <span class="s-num"></span>
+      </div>
+      <div class="split-vis">
+        <div class="fig-box"><img src="images/18-ai-economics-competing-lenses.jpg" alt="AI Context Economics and Competing Review Lenses"></div>
+        <div class="stack">
+          <div class="card">
+            <h3>Context Economics &amp; Scaffold Half-Life</h3>
+            <p>Keep dynamic timestamps out of Line 1 and trim unused tool schemas to preserve 90%+ KV-cache hits (<a href="https://research.trychroma.com/context-rot" target="_blank">context rot</a>). Delete brittle output regexes as models improve.</p>
+          </div>
+          <div class="card card-green">
+            <h3>Pick-by-Symptom Fast Router</h3>
+            <ul>
+              <li><strong>"Slow &amp; adding workers doesn't help"</strong> → Little's Law, Critical Path, Skew</li>
+              <li><strong>"500-line PR for a 40-line task"</strong> → Proportional Weight, Delete-First</li>
+              <li><strong>"Green dashboard, angry users"</strong> → Gray Failure, Goodhart, End-to-End</li>
+              <li><strong>"Recovery took longer than fault"</strong> → Metastable Failure, Static Stability</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 24: 15-MINUTE TEAM WORKFLOW & INSTALL -->
+    <section class="slide" data-title="Adopt Today — 15-Minute Team Huddle & Agent Skill" data-notes="Close with an actionable next step: install the skill in 10 seconds for Claude Code & Codex, run the SQLite & bloat probes locally, and try the 15-minute 5-step huddle on our very next PR or migration RFC!">
+      <div class="s-head">
+        <div><span class="eyebrow eb-green">Start Today</span><h2>15-Minute Team Review Huddle &amp; 1-Command Agent Skill</h2></div>
+        <span class="s-num"></span>
+      </div>
+      <div class="split-equal">
+        <div class="card" style="justify-content:space-between;">
+          <div>
+            <h3>The 15-Minute PR / RFC Huddle</h3>
+            <ol style="margin-top:10px;gap:12px;">
+              <li><strong>State the user promise (2m):</strong> What must hold across upgrade, crash &amp; rollback?</li>
+              <li><strong>Run Gate 1 first (3m):</strong> Can 400 lines of wrappers collapse into 25 direct lines or a table?</li>
+              <li><strong>Pick 1 attacking + 1 defending lens (3m):</strong> e.g. <em>Mixed-Version Window</em> vs. <em>Deployment Barrier</em>.</li>
+              <li><strong>Run the cheapest probe (5m):</strong> Flip 1 branch (<em>Near-Miss Pass</em>) or pause between check &amp; write.</li>
+              <li><strong>Report consequence-first (2m):</strong> <code>Priority · Evidence · Consequence · Compact Fix</code>.</li>
+            </ol>
+          </div>
+          <div class="pill-row">
+            <span class="pill">Playbook: playbooks/engineering-review-lenses.md</span>
+            <span class="pill">Visual Guide: docs/visual-guide.md</span>
+          </div>
+        </div>
+        <div class="stack" style="justify-content:space-between;">
+          <div class="card card-blue">
+            <h3>1. Reproduce the Worked Probes Locally (Stdlib Python 3)</h3>
+<pre><code>git clone https://github.com/lsgrep/engineering-playbooks.git
+cd engineering-playbooks
+python3 examples/test_decisions.py -v</code></pre>
+          </div>
+          <div class="card card-green">
+            <h3>2. Install the Skill for Claude Code &amp; Codex</h3>
+<pre><code>./scripts/install-skills.sh
+<span class="c-dim"># Or install into a specific project:</span>
+./scripts/install-skills.sh /path/to/repo/.agents/skills</code></pre>
+          </div>
+          <div class="card card-amber">
+            <h3>3. Copy-Paste Team Review Prompt</h3>
+            <p style="font-size:16.5px;"><em>"Check Gate 1 compactness first—collapse generated bloat rather than patching it. Then probe changed paths, check false positives, and report Priority · Evidence · Consequence · Most Compact Fix."</em></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<div id="progress"></div>
+
+<div id="notes-drawer">
+  <div id="notes-label">Speaker Notes (Press N to hide)</div>
+  <div id="notes-body"></div>
+</div>
+
+<div id="grid-overlay">
+  <div style="max-width:1500px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;color:#F8FAFC;">
+    <h3 style="color:#F8FAFC;margin:0;">Slide Overview (Click any slide or press Esc)</h3>
+    <button class="tb-btn" onclick="toggleGrid()">Close (Esc)</button>
+  </div>
+  <div class="grid-list" id="grid-list"></div>
+</div>
+
+<div id="toolbar">
+  <div class="tb-group">
+    <button class="tb-btn" onclick="step(-1)" title="Previous (←)">← Prev</button>
+    <span id="counter" style="min-width:68px;text-align:center;font-variant-numeric:tabular-nums;font-weight:600;">1 / 24</span>
+    <button class="tb-btn" onclick="step(1)" title="Next (→ / Space)">Next →</button>
+    <span id="slide-caption" style="color:#94A3B8;margin-left:8px;"></span>
+  </div>
+  <div class="tb-group">
+    <button class="tb-btn" onclick="toggleNotes()" title="Speaker Notes (N)">Notes (N)</button>
+    <button class="tb-btn" onclick="toggleGrid()" title="Slide Grid (G)">Grid (G)</button>
+    <button class="tb-btn" onclick="toggleFS()" title="Fullscreen (F)">Fullscreen (F)</button>
+    <button class="tb-btn" onclick="window.print()" title="Export PDF (Cmd+P)">PDF</button>
+  </div>
+</div>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const stage = document.getElementById('stage');
+  const viewport = document.getElementById('viewport');
+  const counter = document.getElementById('counter');
+  const caption = document.getElementById('slide-caption');
+  const progress = document.getElementById('progress');
+  const notesBody = document.getElementById('notes-body');
+  const gridOverlay = document.getElementById('grid-overlay');
+  const gridList = document.getElementById('grid-list');
+  let idx = 0;
+
+  slides.forEach((s, i) => {
+    const num = s.querySelector('.s-num');
+    if (num) num.textContent = `${i + 1} / ${slides.length}`;
+    const btn = document.createElement('button');
+    btn.className = 'grid-item';
+    btn.innerHTML = `<div class="gi-num">Slide ${i + 1}</div><div class="gi-title">${s.dataset.title || ''}</div>`;
+    btn.onclick = () => { go(i); toggleGrid(false); };
+    gridList.appendChild(btn);
+  });
+
+  function fit() {
+    const pad = 28;
+    const w = Math.max(320, viewport.clientWidth - pad);
+    const h = Math.max(200, viewport.clientHeight - pad);
+    stage.style.transform = `scale(${Math.min(w / 1600, h / 900)})`;
+  }
+
+  function go(n) {
+    idx = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, i) => s.classList.toggle('active', i === idx));
+    Array.from(gridList.children).forEach((el, i) => el.classList.toggle('current', i === idx));
+    counter.textContent = `${idx + 1} / ${slides.length}`;
+    caption.textContent = slides[idx].dataset.title || '';
+    notesBody.textContent = slides[idx].dataset.notes || '';
+    progress.style.width = `${((idx + 1) / slides.length) * 100}%`;
+    history.replaceState(null, '', `#${idx + 1}`);
+  }
+
+  function step(d) { go(idx + d); }
+  function toggleNotes() { document.body.classList.toggle('notes-open'); fit(); }
+  function toggleGrid(force) {
+    const open = typeof force === 'boolean' ? force : !gridOverlay.classList.contains('open');
+    gridOverlay.classList.toggle('open', open);
+  }
+  function toggleFS() {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+    else document.exitFullscreen?.();
+  }
+
+  window.addEventListener('resize', fit);
+  window.addEventListener('hashchange', () => {
+    const h = parseInt(location.hash.slice(1), 10);
+    if (h >= 1 && h <= slides.length && h - 1 !== idx) go(h - 1);
+  });
+  window.addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === 'Escape') { toggleGrid(false); return; }
+    if (e.key === 'g' || e.key === 'G') { toggleGrid(); return; }
+    if (e.key === 'n' || e.key === 'N') { toggleNotes(); return; }
+    if (e.key === 'f' || e.key === 'F') { toggleFS(); return; }
+    if (gridOverlay.classList.contains('open')) return;
+    if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); step(e.shiftKey && e.key === ' ' ? -1 : 1); }
+    else if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); step(-1); }
+    else if (e.key === 'Home') { e.preventDefault(); go(0); }
+    else if (e.key === 'End') { e.preventDefault(); go(slides.length - 1); }
+  });
+
+  const startHash = parseInt(location.hash.slice(1), 10);
+  fit();
+  go(startHash >= 1 && startHash <= slides.length ? startHash - 1 : 0);
+</script>
+</body>
+</html>

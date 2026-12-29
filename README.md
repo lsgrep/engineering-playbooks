@@ -4,7 +4,7 @@ Review a pull request by testing what could break. Pick a question from the play
 
 ## Engineering review lenses
 
-[Read the playbook](playbooks/engineering-review-lenses.md) · [Illustrated team guide](docs/visual-guide.md) · [Use the agent skill](skills/engineering-review-lenses/SKILL.md) · [Run the examples](examples/README.md) · [Evaluate a reviewer](evals/README.md)
+[Read the playbook](playbooks/engineering-review-lenses.md) · [Illustrated team guide](docs/visual-guide.md) · [Slide deck](docs/slides.html) · [Use the agent skill](skills/engineering-review-lenses/SKILL.md) · [Run the examples](examples/README.md) · [Evaluate a reviewer](evals/README.md)
 
 <!-- catalog:start -->
 The [catalog](skills/engineering-review-lenses/SKILL.md#60-lenses-in-playbook-order) covers 60 lenses in 10 categories. Each entry includes a question, a failure example, a probe, a possible false alarm and a decision rule.
