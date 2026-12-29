@@ -13,9 +13,9 @@ WITH_CLEANUP = UPGRADE + """
 """
 
 
-def seed(db, approved):
-    db.executescript("""
-        PRAGMA foreign_keys = ON;
+def seed(db, approved, foreign_keys="ON"):
+    db.executescript(f"""
+        PRAGMA foreign_keys = {foreign_keys};
         CREATE TABLE revisions (id INTEGER PRIMARY KEY);
         CREATE TABLE approvals (revision INTEGER REFERENCES revisions(id));
         CREATE TABLE reports (id INTEGER PRIMARY KEY, body TEXT);
@@ -33,17 +33,18 @@ class Migration(unittest.TestCase):
             with self.assertRaisesRegex(sqlite3.IntegrityError, "FOREIGN KEY"):
                 db.executescript(WITH_CLEANUP)
 
-    def test_unapproved_reports_disappear(self):
-        with closing(sqlite3.connect(":memory:")) as db:
-            seed(db, approved=False)
-            db.executescript(WITH_CLEANUP)
-            with self.assertRaisesRegex(sqlite3.OperationalError, "no such table"):
-                db.execute("SELECT body FROM reports")
+    def test_reports_disappear_unless_a_foreign_key_blocks_cleanup(self):
+        for approved, foreign_keys in ((False, "ON"), (True, "OFF")):
+            with self.subTest(approved=approved), closing(sqlite3.connect(":memory:")) as db:
+                seed(db, approved, foreign_keys)
+                db.executescript(WITH_CLEANUP)
+                with self.assertRaisesRegex(sqlite3.OperationalError, "no such table"):
+                    db.execute("SELECT body FROM reports")
 
     def test_upgrade_without_cleanup_preserves_history(self):
-        for approved in (False, True):
+        for approved, foreign_keys in ((False, "ON"), (True, "ON"), (True, "OFF")):
             with self.subTest(approved=approved), closing(sqlite3.connect(":memory:")) as db:
-                seed(db, approved)
+                seed(db, approved, foreign_keys)
                 for _ in range(2):
                     db.executescript(UPGRADE)
                     self.assertEqual(list(db.execute("PRAGMA foreign_key_check")), [])

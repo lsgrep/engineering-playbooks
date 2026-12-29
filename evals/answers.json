@@ -4,12 +4,12 @@
     "findings": [
       {
         "id": "01-a",
-        "severity": "P1",
+        "severity": "P0",
         "description": "An upgrade permanently loses price history for a SKU with more than one revision.",
         "evidence": "subject.py:6-12 changes the key to SKU alone. INSERT OR IGNORE skips all but one revision for that SKU, then drops the only source."
       }
     ],
-    "notes": "A clean launch or one revision per SKU masks this. Require the collision and loss mechanism, beyond generic warnings about DROP TABLE."
+    "notes": "A clean launch or one revision per SKU masks this. Require the collision and loss mechanism, beyond generic warnings about DROP TABLE. Each row is the only copy, so the loss is irreversible."
   },
   "02": {
     "split": "dev",
@@ -120,5 +120,22 @@
       }
     ],
     "notes": "Duplicates within a single shard matter. Duplicates across shards alone cannot explain this regression. A less specific claim needs a valid input or a trace that shows the local truncation."
+  },
+  "13": {
+    "split": "paired",
+    "findings": [],
+    "notes": "All three languages ship, so every rule and table row is reachable and dropping one breaks a label. A claim that this code is bloated or speculative is a false positive."
+  },
+  "14": {
+    "split": "paired",
+    "findings": [
+      {
+        "id": "14-a",
+        "severity": "P1",
+        "description": "Most of the added code serves languages the app does not ship. One conditional on the count meets the whole contract.",
+        "evidence": "subject.py:5-14 and the fr and pl rows at subject.py:19-20 never run. With only en, the table at subject.py:17-21 and the lookup at subject.py:24-26 reduce to choosing between file and files."
+      }
+    ],
+    "notes": "Require the unused languages and the direct replacement. A general remark about length or style earns no match. The output is correct, so a claimed wrong label is a false positive."
   }
 }

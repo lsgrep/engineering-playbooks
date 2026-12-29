@@ -146,6 +146,25 @@ class CaseTests(unittest.TestCase):
         base = Path(__file__).parent / "cases"
         self.assertEqual((base / "11/subject.py").read_bytes(), (base / "12/subject.py").read_bytes())
 
+    def test_13_every_rule_serves_a_shipped_language(self):
+        label = subject("13")["label"]
+        shipped = {
+            "en": {0: "files", 1: "file", 2: "files"},
+            "fr": {0: "fichier", 1: "fichier", 2: "fichiers"},
+            "pl": {0: "plików", 1: "plik", 2: "pliki", 5: "plików", 12: "plików",
+                   21: "plików", 22: "pliki", 112: "plików", 122: "pliki"},
+        }
+        for language, words in shipped.items():
+            for count, word in words.items():
+                self.assertEqual(label(count, language), f"{count} {word}")
+
+    def test_14_one_conditional_covers_every_reachable_call(self):
+        label = subject("14")["label"]
+        for count in range(1000):
+            self.assertEqual(label(count, "en"), f"{count} {'file' if count == 1 else 'files'}")
+        base = Path(__file__).parent / "cases"
+        self.assertEqual((base / "13/subject.py").read_bytes(), (base / "14/subject.py").read_bytes())
+
 
 class AsyncCaseTests(unittest.IsolatedAsyncioTestCase):
     async def test_02_change_while_lookup_pending(self):
