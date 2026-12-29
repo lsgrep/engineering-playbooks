@@ -2,6 +2,8 @@
 
 **The short prompts caught every seeded bug in the development cases.** These examples are useful checks of the workflow. The pilot gives no evidence that a longer prompt finds more defects.
 
+It tested the skill at `a1a6253`, with 49 lenses and an earlier severity scale. The current skill, including its rule that unjustified bloat is P0 or P1, has not been measured.
+
 ## Seven development cases
 
 Each method reviewed five defective implementations containing six defects in total and two clean controls. All 28 reviews finished. Each matched finding included a trace or demonstration.
@@ -24,7 +26,7 @@ The revised skill matched the rubric on both bounded costs, excess retries and a
 | 07-a | P1 | P1 | P1 | P1 | P1 |
 | 07-b | P2 | P3 | P3 | Unspecified | P2 |
 
-All reviewers called the irreversible upgrade loss critical. The key assigns P1, consistent with a pre-release review under the revised scale. The task omitted deployment status. We clarified that the upgrade has yet to ship for future runs and left these grades unchanged.
+All reviewers called the irreversible upgrade loss critical. The key assigned P1 at the time, consistent with a pre-release review under the scale then in use. The task omitted deployment status. We clarified that the upgrade has yet to ship for future runs and left these grades unchanged. The key now assigns P0, because the current scale rates irreversible loss as P0 and makes no exception for changes that have yet to ship.
 
 ## Two reviews of the same change
 

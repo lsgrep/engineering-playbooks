@@ -20,7 +20,7 @@ cd engineering-playbooks
 python3 examples/test_decisions.py Migration -v
 ```
 
-All three tests should pass. Two reproduce the bug. A saved approval blocks the upgrade, while reports without approvals disappear silently. The third checks that keeping the old tables preserves history across two runs.
+All three tests should pass. Two reproduce the bug. With foreign keys on, a saved approval blocks the upgrade, while reports without approvals disappear silently. With foreign keys off, which is SQLite's default, approved reports disappear too. The third checks that keeping the old tables preserves history across two runs.
 
 For your own change, choose a [review mode](playbooks/engineering-review-lenses.md#review-modes) or [start from a symptom](playbooks/engineering-review-lenses.md#pick-by-symptom). A migration review might start here.
 
@@ -28,17 +28,17 @@ For your own change, choose a [review mode](playbooks/engineering-review-lenses.
 
 ### Install the skill
 
-The installer links the skill directory into Claude Code and Codex. Keep the checkout in place. To install for one project, pass its skills directory explicitly.
+The installer links the skill directory into Claude Code and Codex. Keep the checkout in place. To install for one project, pass its skills directory. Claude Code reads `.claude/skills` and Codex reads `.agents/skills`.
 
 ```sh
 ./scripts/install-skills.sh
 # Or choose one or more destinations
-./scripts/install-skills.sh /path/to/project/.agents/skills
+./scripts/install-skills.sh /path/to/project/.claude/skills /path/to/project/.agents/skills
 ```
 
 ### Compare review methods
 
-The [evaluation suite](evals/README.md) includes 12 synthetic cases, a grading rubric and a scorer. Compare a generic prompt, a structured prompt, the original skill and the revised skill under the same conditions. In the [first pilot](evals/results/pilot.md), all four methods found all six defects in the development cases. The sample was too small to establish a winner.
+The [evaluation suite](evals/README.md) includes 14 synthetic cases, a grading rubric and a scorer. Compare a generic prompt, a structured prompt, the original skill and the revised skill under the same conditions. In the [first pilot](evals/results/pilot.md), all four methods found all six defects in the development cases. The sample was too small to establish a winner. It tested an earlier version with 49 lenses and a different severity scale, so the current skill has no measured results yet.
 
 ### Contribute
 

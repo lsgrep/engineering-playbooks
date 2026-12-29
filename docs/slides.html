@@ -138,7 +138,7 @@
     flex: 1;
     min-height: 0;
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 26px;
     align-items: stretch;
   }
@@ -216,7 +216,7 @@
     background: var(--code-bg);
     color: var(--code-ink);
     font-family: "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
-    font-size: 16.5px;
+    font-size: 15.5px;
     line-height: 1.42;
     padding: 18px 20px;
     border-radius: 10px;
@@ -413,6 +413,7 @@
   /* Clean PDF Export via Cmd+P */
   @page { size: 16in 9in; margin: 0; }
   @media print {
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     html, body { overflow: visible; background: var(--paper); height: auto; }
     #viewport { position: static; display: block; }
     #stage { width: 1600px; height: auto; transform: none !important; box-shadow: none; border-radius: 0; }
@@ -515,8 +516,8 @@
           </thead>
           <tbody>
             <tr><td><strong style="color:var(--red)">P0 · Critical</strong></td><td>Irreversible data loss, auth breach, or <strong>locking accidental complexity into a 1-way boundary</strong></td><td>Dropping customer history, cross-tenant leak, or freezing bloated abstractions into a public API / stored schema</td></tr>
-            <tr><td><strong style="color:#EA580C">P1 · High</strong></td><td>Material correctness/availability break, or <strong>non-compact code where a direct solution fits</strong></td><td>Upgrade loses unapproved drafts, or <strong>400 lines of wrappers, config knobs &amp; swallowed errors for a 30-line job</strong></td></tr>
-            <tr><td><strong>P2 · Medium</strong></td><td>Bounded latency, compute or metered-call waste in <strong>already-compact, contract-sound</strong> code</td><td>Duplicate retry burning a bounded RPC budget, or an uncached batch lookup</td></tr>
+            <tr><td><strong style="color:#EA580C">P1 · High</strong></td><td>Recoverable correctness/availability break, or <strong>non-compact code where a direct solution fits</strong></td><td>Upgrade blocks startup until rollback, or <strong>400 lines of wrappers, config knobs &amp; swallowed errors for a 30-line job</strong></td></tr>
+            <tr><td><strong>P2 · Medium</strong></td><td>Bounded latency, compute or cost waste in <strong>already-compact, otherwise correct</strong> code</td><td>Nightly job rereads unchanged files but meets its deadline, or a report re-sorts sorted rows</td></tr>
             <tr><td><strong>P3 · Low</strong></td><td>Micro-level polish on compact code with an easy workaround</td><td>Imprecise log message, or a redundant <code>DISTINCT</code> on a primary key</td></tr>
           </tbody>
         </table>
@@ -524,7 +525,7 @@
     </section>
 
     <!-- SLIDE 4: THE 4 TRIAGE GATES -->
-    <section class="slide" data-title="The 4 Triage Gates" data-notes="Golden rule of review budget: always run gates top-to-bottom. If Gate 1 says a stage or class hierarchy shouldn't exist, STOP. Never spend 30 minutes reviewing thread safety or cache invalidation on code you're about to delete.">
+    <section class="slide" data-title="The 4 Triage Gates" data-notes="Golden rule of review budget: always run gates top-to-bottom. If Gate 1 says a stage or class hierarchy shouldn't exist, still run Gate 2, because a rewrite can keep the same data-loss or access bug. Leave Gates 3 and 4 until it is collapsed. Never spend 30 minutes reviewing thread safety or cache invalidation on code you're about to delete.">
       <div class="s-head">
         <div><span class="eyebrow eb-red">Review Order</span><h2>The Four Triage Gates: Review Top-to-Bottom</h2></div>
         <span class="s-num"></span>
@@ -538,7 +539,7 @@
           </div>
           <div class="card card-amber">
             <h3>Gate 2 · Irreversible Harm &amp; Trust (P0–P1)</h3>
-            <p>Can it lose data, act as a Confused Deputy, leak secrets, or break a mixed-version rollout?</p>
+            <p><strong>Check this even if Gate 1 fails.</strong> Can it lose data, act as a Confused Deputy, leak secrets, or break a mixed-version rollout?</p>
           </div>
           <div class="card card-blue">
             <h3>Gate 3 · Contracts, Faults &amp; Verification (P1–P2)</h3>
@@ -616,7 +617,8 @@
           </div>
 <pre><code><span class="c-kw">class</span> FeeRule:
     <span class="c-kw">def</span> __init__(self, minimum, rate, fallback=0):
-        self.minimum, self.rate, self.fallback = minimum, rate, fallback
+        self.minimum, self.rate = minimum, rate
+        self.fallback = fallback
     <span class="c-kw">def</span> matches(self, cents): <span class="c-kw">return</span> cents &gt;= self.minimum
     <span class="c-kw">def</span> compute(self, cents): <span class="c-kw">return</span> (cents * self.rate) // 100
 
@@ -627,14 +629,14 @@
         <span class="c-kw">try</span>:
             <span class="c-kw">for</span> r <span class="c-kw">in</span> self.rules:
                 <span class="c-kw">if</span> r.matches(cents): <span class="c-kw">return</span> r.compute(cents)
-            <span class="c-kw">return</span> 0
+            <span class="c-bad">return 0  # -500 matches no rule: $0!</span>
         <span class="c-kw">except</span> Exception:
-            <span class="c-bad">return 0  # Prices -500, None, "10000" &amp; True at $0!</span></code></pre>
+            <span class="c-bad">return 0  # None, "10000" raise TypeError: $0!</span></code></pre>
         </div>
         <div class="card card-green" style="gap:16px;">
           <div>
             <h3>After: Direct Implementation (4 Lines, Fails Closed)</h3>
-            <p style="font-size:17px;margin-bottom:10px;">Probe: in Python <code>isinstance(True, int)</code> is <code>True</code> (<code>True == 1</code>)!</p>
+            <p style="font-size:17px;margin-bottom:10px;">Probe: <code>True == 1</code> in Python, so <code>True</code> matches the 10% rule and costs <code>$0</code>!</p>
           </div>
 <pre><code><span class="c-kw">def</span> fee_cents(cents: int) -&gt; int:
     <span class="c-kw">if</span> type(cents) <span class="c-kw">is not</span> int <span class="c-kw">or</span> cents &lt; 0:
@@ -666,7 +668,7 @@
           </div>
 <pre><code><span class="c-bad">async def get_export_plan(payload: dict):</span>
     <span class="c-kw">await</span> export_sem.acquire()
-    <span class="c-bad">tier = payload.pop("tier", "free")</span>   <span class="c-dim"># 1. Mutates caller's dict!</span>
+    <span class="c-bad">tier = payload.pop("tier", "free")</span>   <span class="c-dim"># 1. Mutates caller!</span>
     <span class="c-bad">timeout = payload.get("timeout", 30)</span> <span class="c-dim"># 2. Seconds or ms?!</span>
     <span class="c-bad">now = datetime.now()</span>                 <span class="c-dim"># 3. Local TZ / DST bug!</span>
 
@@ -681,15 +683,16 @@
             <h3>After: Pure Functional Core + Scoped Shell</h3>
             <p style="font-size:17px;">Plain data in/out for rules; lexical <code>async with</code> guarantees release.</p>
           </div>
-<pre><code><span class="c-ok">def build_query(tier: str, timeout_ms: int, now_utc: datetime):</span>
-    <span class="c-kw">if not</span> (1 &lt;= timeout_ms &lt;= 60_000):
-        <span class="c-kw">raise</span> ValueError(<span class="c-ok">"timeout_ms must be 1..60000"</span>)
-    deadline = now_utc + timedelta(milliseconds=timeout_ms)
+<pre><code><span class="c-ok">def build_query(tier: str, timeout_s: int, now_utc: datetime):</span>
+    <span class="c-kw">if not</span> 1 &lt;= timeout_s &lt;= 60:
+        <span class="c-kw">raise</span> ValueError(<span class="c-ok">"timeout must be 1..60 seconds"</span>)
+    deadline = now_utc + timedelta(seconds=timeout_s)
     <span class="c-kw">return</span> PlanQuery(tier=tier, deadline_utc=deadline)
 
-<span class="c-ok">async def fetch_export_plan(payload: Mapping[str, Any], now_utc: datetime):</span>
-    q = build_query(str(payload.get(<span class="c-ok">"tier"</span>, <span class="c-ok">"free"</span>)),
-                    int(payload.get(<span class="c-ok">"timeout_ms"</span>, 30_000)), now_utc)
+<span class="c-ok">async def fetch_export_plan(payload: Mapping, now_utc: datetime):</span>
+    <span class="c-dim"># Callers send "timeout" in seconds: keep the wire key</span>
+    q = build_query(payload.get(<span class="c-ok">"tier"</span>, <span class="c-ok">"free"</span>),
+                    payload.get(<span class="c-ok">"timeout"</span>, 30), now_utc)
     <span class="c-ok">async with export_sem:</span>  <span class="c-dim"># Safe on return, raise &amp; cancel</span>
         <span class="c-kw">return await</span> db.execute(q)</code></pre>
           <p style="font-size:16.5px;"><strong>Probe:</strong> Test <code>build_query</code> with plain values—zero mocks, DB or clock patches!</p>
@@ -698,7 +701,7 @@
     </section>
 
     <!-- SLIDE 9: §2 SIMPLICITY PART 3 -->
-    <section class="slide" data-title="§2 Simplicity — Deep Modules & Could This Be Data?" data-notes="Two classic design lenses: Ousterhout's Deep Modules (narrow top interface hiding real complexity vs boolean-flag shallow wrappers) and Rob Pike's Rule of Least Power (static tables beat 300-line if/else AND beat Turing-complete YAML).">
+    <section class="slide" data-title="§2 Simplicity — Deep Modules & Could This Be Data?" data-notes="Two classic design lenses: Ousterhout's Deep Modules (narrow top interface hiding real complexity vs boolean-flag shallow wrappers) and the W3C's Rule of Least Power (static tables beat 300-line if/else AND beat Turing-complete YAML).">
       <div class="s-head">
         <div><span class="eyebrow eb-red">§2 Simplicity (3/3)</span><h2>Deep Modules vs. Shallow Wrappers &amp; Rule of Least Power</h2></div>
         <span class="s-num"></span>
@@ -739,7 +742,7 @@
           <div class="card card-green">
             <h3>Two First-Principles Fixes</h3>
             <ol>
-              <li><strong>Delete-First check:</strong> At <code>50 req/s × 1 ms = 0.05</code> concurrent DB calls (Little's Law), delete the cache!</li>
+              <li><strong>Delete-First check:</strong> Mean load is only <code>50 req/s × 1 ms = 0.05</code> concurrent DB calls (Little's Law). If replayed bursts meet latency without the cache, delete it.</li>
               <li><strong>Fencing / Generation token:</strong> <code>DEL</code> advances a surviving generation; fill uses <code>set_if_gen_matches</code>.</li>
             </ol>
           </div>
@@ -767,6 +770,7 @@
             <h3>Monotonicity at the Storage Boundary</h3>
             <p>Never rely on scheduler ordering alone. Guard writes at the single source of truth:</p>
             <p><code>WHERE EXCLUDED.event_ts &gt;= features.event_ts</code></p>
+            <p style="font-size:16.5px;"><code>&gt;=</code> lets a corrected rerun of the same day land. With unique versions, as in the diagram, use <code>&gt;</code>.</p>
           </div>
         </div>
       </div>
@@ -870,7 +874,7 @@
     </section>
 
     <!-- SLIDE 16: §6 OVERLOAD PART 2 -->
-    <section class="slide" data-title="§6 Overload & Recovery — Static Stability & Ruin-and-Restore" data-notes="Two powerful recovery questions: 1) If our flag/config service dies right now, do running workers keep serving? (Facebook 2021 couldn't even badge into rooms or reach repair tools!) 2) When did we last time a full restore + checksum check? (GitLab 2017 empty backup bucket!).">
+    <section class="slide" data-title="§6 Overload & Recovery — Static Stability & Ruin-and-Restore" data-notes="Two powerful recovery questions: 1) If our flag/config service dies right now, do running workers keep serving? (In 2021 Facebook's outage also broke the internal tools its engineers needed to fix it!) 2) When did we last time a full restore + checksum check? (GitLab 2017 empty backup bucket!).">
       <div class="s-head">
         <div><span class="eyebrow eb-red">§6 Overload &amp; Recovery (2/2)</span><h2>Static Stability &amp; Rehearsed Ruin-and-Restore</h2></div>
         <span class="s-num"></span>
@@ -891,7 +895,7 @@
     </section>
 
     <!-- SLIDE 17: §7 CHANGE & EVOLUTION PART 1 -->
-    <section class="slide" data-title="§7 Evolution & §8 Security — Mixed-Version Rollout & Confused Deputy" data-notes="Show how staging's empty database lies during migrations! In examples/test_decisions.py, DROP TABLE crashes if approvals exist, and silently deletes customer drafts if approvals don't exist.">
+    <section class="slide" data-title="§7 Evolution & §8 Security — Mixed-Version Rollout & Confused Deputy" data-notes="Show how staging's empty database lies during migrations! In examples/test_decisions.py, DROP TABLE fails if approvals exist and foreign keys are on. Otherwise it silently deletes every report, and SQLite leaves foreign keys off by default.">
       <div class="s-head">
         <div><span class="eyebrow eb-amber">§7 Evolution &amp; §8 Trust</span><h2>Mixed-Version Windows &amp; Confused Deputy Boundaries</h2></div>
         <span class="s-num"></span>
@@ -901,7 +905,7 @@
         <div class="stack">
           <div class="card card-red">
             <h3>The "Clean" Migration That Deletes Drafts</h3>
-            <p><code>DROP TABLE revisions, approvals, reports</code> passes on empty CI DBs, crashes on approved rows, and <strong>silently wipes unapproved drafts</strong>! (<a href="https://www.sec.gov/files/litigation/admin/2013/34-70694.pdf" target="_blank">Knight Capital lost $460M</a> in a 45m mixed-version window.)</p>
+            <p><code>DROP TABLE revisions, approvals, reports</code> passes on empty CI DBs, fails on approved rows if foreign keys are on, and otherwise <strong>silently wipes every report</strong>! (<a href="https://www.sec.gov/files/litigation/admin/2013/34-70694.pdf" target="_blank">Knight Capital lost $460M</a> in a 45m mixed-version window.)</p>
           </div>
           <div class="card card-green">
             <h3>Expand → Migrate → Contract &amp; Scoped Authority</h3>
@@ -915,7 +919,7 @@
     </section>
 
     <!-- SLIDE 18: §7 CHANGE & EVOLUTION PART 2 -->
-    <section class="slide" data-title="§7 Change & Evolution — Data Is a Deploy & Hyrum's Law" data-notes="Point out that the three biggest global outages of 2024-2025—CrowdStrike, Google Cloud, and Cloudflare—all had the EXACT same root cause: data/policy files pushed globally without code canary gates!">
+    <section class="slide" data-title="§7 Change & Evolution — Data Is a Deploy & Hyrum's Law" data-notes="Point out that three of the largest global outages of 2024-2025—CrowdStrike, Google Cloud, and Cloudflare—shared one pattern: a data or policy file reached every machine without a staged rollout.">
       <div class="s-head">
         <div><span class="eyebrow eb-amber">§7 Change &amp; Evolution</span><h2>Data Is a Deploy, Hyrum's Law &amp; One-Way Doors</h2></div>
         <span class="s-num"></span>
@@ -936,7 +940,7 @@
     </section>
 
     <!-- SLIDE 19: §8 SECURITY & PRIVACY -->
-    <section class="slide" data-title="§8 Security & Trust — Supply Chain, Stolen Keys & Toxic Data" data-notes="Ask two concrete questions on security reviews: 1) Who outside our company can alter code in our CI build without a PR? (tj-actions mutable tags hit 23,000 repos!) 2) What would we lose if we never stored/logged this PII field in the first place?">
+    <section class="slide" data-title="§8 Security & Trust — Supply Chain, Stolen Keys & Toxic Data" data-notes="Ask two concrete questions on security reviews: 1) Who outside our company can alter code in our CI build without a PR? (More than 23,000 repos used tj-actions when its tags were repointed!) 2) What would we lose if we never stored/logged this PII field in the first place?">
       <div class="s-head">
         <div><span class="eyebrow eb-red">§8 Security &amp; Trust</span><h2>Transitive Trust, Stolen Key Drills &amp; Toxic Data</h2></div>
         <span class="s-num"></span>
@@ -1058,7 +1062,7 @@
         <div class="stack">
           <div class="card">
             <h3>Context Economics &amp; Scaffold Half-Life</h3>
-            <p>Keep dynamic timestamps out of Line 1 and trim unused tool schemas to preserve 90%+ KV-cache hits (<a href="https://research.trychroma.com/context-rot" target="_blank">context rot</a>). Delete brittle output regexes as models improve.</p>
+            <p>Keep timestamps out of Line 1 and pick tools once per session: <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching" target="_blank">changing either breaks KV-cache reuse</a>. Unused schemas still add noise (<a href="https://research.trychroma.com/context-rot" target="_blank">context rot</a>). Delete brittle output regexes as models improve.</p>
           </div>
           <div class="card card-green">
             <h3>Pick-by-Symptom Fast Router</h3>
@@ -1106,8 +1110,8 @@ python3 examples/test_decisions.py -v</code></pre>
           <div class="card card-green">
             <h3>2. Install the Skill for Claude Code &amp; Codex</h3>
 <pre><code>./scripts/install-skills.sh
-<span class="c-dim"># Or install into a specific project:</span>
-./scripts/install-skills.sh /path/to/repo/.agents/skills</code></pre>
+<span class="c-dim"># Or one project (Codex reads .agents/skills instead):</span>
+./scripts/install-skills.sh /path/to/repo/.claude/skills</code></pre>
           </div>
           <div class="card card-amber">
             <h3>3. Copy-Paste Team Review Prompt</h3>

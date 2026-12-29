@@ -37,15 +37,15 @@ Pick the row that matches the decision. These are starting points. A migration i
 | Priority | Consequence | Example |
 |---|---|---|
 | P0 · Critical | Irreversible harm, security breach or permanent one-way lock-in of accidental complexity | Deleting the only copy of customer data, leaking tenant authority, or freezing bloated scaffolding into a public API, stored schema or wire protocol |
-| P1 · High | Material correctness or availability failure, or non-compact code (even in private modules) where a direct implementation meets the contract | A supported upgrade loses history, or an agent generates 400 lines of wrappers, config knobs, dead fallbacks and braided state for a 30-line job |
-| P2 · Medium | Bounded runtime, latency or metered-call waste in code that is already compact and contract-sound | A duplicate retry exhausts a per-message network budget, or an uncached batch lookup incurs a small surcharge |
+| P1 · High | Material but recoverable correctness or availability failure, or non-compact code (even in private modules) where a direct implementation meets the contract | A supported upgrade blocks startup until it is rolled back, or an agent generates 400 lines of wrappers, config knobs, dead fallbacks and braided state for a 30-line job |
+| P2 · Medium | Bounded latency, compute or cost waste in code that is already compact and otherwise correct | A nightly job rereads unchanged files but still meets its deadline, or a report sorts rows the database already returned in order |
 | P3 · Low | Micro-level polish on already-compact code with an inexpensive workaround | An imprecise log message sends an operator to a second file, or a single redundant `DISTINCT` on a primary key |
 
 **Report the consequence first.** Give the priority, evidence grade and location. Describe the trigger, mechanism, affected users, strongest counterargument, most compact safe fix and verification step. Quantify only what the evidence supports. For estimates, give units, assumptions and a condition that would invalidate the model. If no finding survives, state the scope, controls and untested paths. A clean review can be short.
 
 ### Triage priority
 
-Check gates in order. Never spend review budget tuning retries, concurrency or caching inside generated scaffolding that should be deleted or collapsed first.
+Check gates in order. Never spend review budget tuning retries, concurrency or caching inside generated scaffolding that should be deleted or collapsed first. Failing Gate 1 never skips Gate 2, because a rewrite can carry the same data loss or authority leak into fewer lines.
 
 | Gate | Typical priority | Focus and lenses |
 |---|---|---|
@@ -163,7 +163,7 @@ Check gates in order. Never spend review budget tuning retries, concurrency or c
 
 ### Honest Names & Units *(Principle of Least Surprise / Eric Evans)*
 - **Core Question** Does the name match the side effects, units, authority and domain meaning that a caller expects?
-- **What it catches** `get_*` or `validate_*` functions that mutate state or make network calls, unitless `timeout` or `amount` fields mixing seconds with milliseconds or cents with dollars, and one term (`user_id`, `settled`) meaning two different things across modules. NASA lost the [Mars Climate Orbiter in 1999](https://llis.nasa.gov/llis_lib/pdf/1009464main1_0641-mr.pdf) because one ground file wrote pound-force seconds into an interface expecting newton-seconds.
+- **What it catches** `get_*` or `validate_*` functions that mutate state or make network calls, unitless `size` or `amount` fields mixing bytes with kilobytes or cents with dollars, and one term (`user_id`, `settled`) meaning two different things across modules. NASA lost the [Mars Climate Orbiter in 1999](https://llis.nasa.gov/llis_lib/pdf/1009464main1_0641-mr.pdf) because one ground file wrote pound-force seconds into an interface expecting newton-seconds.
 - **Probe** Compare each changed symbol and wire field against its mutations, I/O, units and callers across boundaries. Pass a boundary value or call a read-named function twice in a test to verify that units match and neither state nor metered calls change.
 - **False positives** Lazy memoization inside a getter can be harmless when observable results and errors match a pure read. Frozen wire fields may retain an older name behind explicit unit conversion at the boundary.
 - **Decision rule** Rename, encode units in the field or type, or split out side effects when a caller reading only the signature can trigger unintended mutation, wrong magnitudes or cross-domain collisions.
@@ -175,7 +175,7 @@ Check gates in order. Never spend review budget tuning retries, concurrency or c
 - **False positives** A thin adapter earns its keep when it isolates an unstable vendor dependency, enforces an authorization boundary or converts untrusted wire shapes once.
 - **Decision rule** Pull shared invariants and recovery down when callers repeat them, inline pass-through wrappers that hide nothing, and re-separate prematurely merged code when boolean flags split every branch.
 
-### Could This Be Data? *(Rule of Least Power, Rob Pike)*
+### Could This Be Data? *(Rule of Least Power, Tim Berners-Lee)*
 - **Core Question** Could a plain table replace branching code, or has configuration grown into an untested programming language?
 - **What it catches** Hundreds of lines of nested `if/else` transitions, permission matrices or routing rules that hide missing cases, and the opposite trap where YAML or JSON acquires conditionals, loops and string templates without static checks or a debugger ([Rule of Least Power](https://www.w3.org/2001/tag/doc/leastPower.html)).
 - **Probe** Express the rules as a static table of inputs and outcomes with a small interpreter, then test completeness, duplicates and unreachable rows directly. For expressive config, trace how a typo or bad branch is caught before deploy.
@@ -198,7 +198,7 @@ Check gates in order. Never spend review budget tuning retries, concurrency or c
 
 ### Resource Lifecycle & Cancellation *(RAII / Structured Concurrency)*
 - **Core Question** For every lock, handle, connection or child task acquired on this path, what guarantees its release on early return, error or cancellation?
-- **What it catches** Permits or connections leaked when `asyncio.CancelledError` or an exception bypasses manual release, orphaned background tasks outliving their parent request, and partially constructed objects that leak earlier handles when a later step throws.
+- **What it catches** Connections or file handles left open when an early return, error or cancellation skips a manual close, orphaned background tasks outliving their parent request, and partially constructed objects that leak earlier handles when a later step throws.
 - **Probe** Pair each acquisition or spawned task with its cleanup boundary. Inject an exception and a cancellation at every suspension or throw point between them in a test, then assert that pools, locks and active tasks return to baseline.
 - **False positives** Process-lifetime singletons or resources owned by an enclosing transaction or arena are intentionally released by that outer scope rather than the local frame.
 - **Decision rule** Bind ownership to a scoped construct (`with`, `defer`, `finally` or a task group) whenever a reachable failure or cancellation path leaves a finite resource leaked or locked.
@@ -464,7 +464,7 @@ Check gates in order. Never spend review budget tuning retries, concurrency or c
 
 ### Near-Miss Pass *(Mutation Testing)*
 - **Core Question** Which broken version of this change would still pass every check we have?
-- **What it catches** Tests that repeat the implementation, mocks that confirm themselves, and row counts that match while the values are null. Google Cloud's June 2025 change [went through its region-by-region rollout without the failing code path ever running](https://status.cloud.google.com/incidents/ow5i3PPK96RduMcb1SsW). Two weeks later a policy with blank fields triggered it, and the service crashed in every region.
+- **What it catches** Tests that repeat the implementation, mocks that confirm themselves, and row counts that match while the values are null. Google Cloud's May 2025 change [went through its region-by-region rollout without the failing code path ever running](https://status.cloud.google.com/incidents/ow5i3PPK96RduMcb1SsW). Two weeks later a policy with blank fields triggered it, and the service crashed in every region.
 - **Probe** In a scratch copy, change a reachable condition, skip a write or return early. Verify that the mutation changes required behavior, then run the relevant checks.
 - **False positives** An equivalent mutation can leave observable behavior unchanged. An unreachable branch may be outside the contract.
 - **Decision rule** Add a test when the suite passes despite a demonstrated contract violation. Show it fail on the mutant and pass on the original.

@@ -26,15 +26,15 @@ A **lens** treats review like a falsifiable experiment:
 * **Evidence tells teammates how you know:** **Measured** (reproduced with a command or test) · **Traced** (proven along exact lines, callers or schema rules) · **Suspected** (an unverified link—parked under *Open Questions* with the check that settles it, never reported as a confirmed bug).
 * **Severity accounts for contagious bloat:** Because agents copy existing patterns in the repository, unnecessary ceremony taxes every future prompt, reader and on-call page:
   * **P0 · Critical** — Data loss, authority breach, or **freezing accidental complexity into a one-way public API, stored schema or wire format**.
-  * **P1 · High** — Broken correctness/availability guarantee, or **non-compact code (wrappers, speculative flags, swallowed exceptions, braided state) where a direct implementation satisfies the contract**.
-  * **P2 · Medium** — Bounded latency, compute or metered-call waste inside **already-compact, contract-sound** code.
+  * **P1 · High** — Broken but recoverable correctness/availability guarantee, or **non-compact code (wrappers, speculative flags, swallowed exceptions, braided state) where a direct implementation satisfies the contract**.
+  * **P2 · Medium** — Bounded latency, compute or cost waste inside **already-compact, otherwise correct** code.
   * **P3 · Low** — Micro-polish on compact code with an easy workaround (e.g., redundant `DISTINCT` on a primary key).
 
 ---
 
 ## The Four Triage Gates
 
-Review gates run **top to bottom**. If a PR or RFC fails **Gate 1**, stop there—never spend review budget tuning retries, thread pools or cache TTLs inside scaffolding that should be deleted or collapsed first.
+Review gates run **top to bottom**. If a PR or RFC fails **Gate 1**, still run **Gate 2**, because a rewrite can carry the same data loss or access bug into fewer lines. Leave Gates 3 and 4 until the code is collapsed—never spend review budget tuning retries, thread pools or cache TTLs inside scaffolding that should be deleted.
 
 ![The 4 Triage Gates of Engineering Review](images/01-triage-gates.jpg)
 
@@ -75,7 +75,7 @@ Review gates run **top to bottom**. If a PR or RFC fails **Gate 1**, stop there�
 
 ### Example 4: 24 Lines of Generated Ceremony Hiding Silent Fee Waivers (*Proportional Weight* + *Parse, Don't Validate*)
 
-Reproduce in 1 second with `python3 examples/test_decisions.py GeneratedBloat -v` ([examples/test_decisions.py](../examples/test_decisions.py#L80-L120)):
+Reproduce in 1 second with `python3 examples/test_decisions.py GeneratedBloat -v` ([examples/test_decisions.py](../examples/test_decisions.py#L81-L120)):
 
 > **Contract:** Charge a 10% fee (integer cents) below $100 (`10_000` cents) and 5% at or above $100. Reject negative or non-integer amounts.
 
@@ -94,9 +94,9 @@ class GeneratedFeeEngine:
         try:
             for rule in self.rules:
                 if rule.matches(cents): return rule.compute(cents)
-            return 0
+            return 0  # -500 matches no rule and is priced at $0!
         except Exception:
-            return 0  # Swallows None, "10000", and negative numbers into $0!
+            return 0  # None and "10000" raise TypeError and are priced at $0!
 ```
 
 * **Probe:** Test `[engine.quote(x) for x in (-500, None, "10000", True)]` $\rightarrow$ returns `[0, 0, 0, 0]`! Even worse, `bool` subclasses `int` in Python (`True == 1`), so `True` matches `FeeRule(0, 10)` and charges `0¢` instead of raising.
@@ -123,14 +123,15 @@ async def get_export_plan(payload: dict):
 ```
 
 ```python
-# AFTER: Explicit units (ms, UTC), pure testable core, and cancellation-safe lexical scope
-def build_query(tier: str, timeout_ms: int, now_utc: datetime) -> PlanQuery:
-    if not (1 <= timeout_ms <= 60_000):
-        raise ValueError("timeout_ms must be between 1 and 60000")
-    return PlanQuery(tier=tier, deadline_utc=now_utc + timedelta(milliseconds=timeout_ms))
+# AFTER: Explicit units (seconds, UTC), pure testable core, and cancellation-safe lexical scope
+def build_query(tier: str, timeout_s: int, now_utc: datetime) -> PlanQuery:
+    if not 1 <= timeout_s <= 60:
+        raise ValueError("timeout must be between 1 and 60 seconds")
+    return PlanQuery(tier=tier, deadline_utc=now_utc + timedelta(seconds=timeout_s))
 
-async def fetch_export_plan(payload: Mapping[str, object], now_utc: datetime):
-    query = build_query(str(payload.get("tier", "free")), int(payload.get("timeout_ms", 30_000)), now_utc)
+async def fetch_export_plan(payload: Mapping[str, Any], now_utc: datetime):
+    # Callers send `timeout` in seconds. Renaming that key here would silently give them the default.
+    query = build_query(payload.get("tier", "free"), payload.get("timeout", 30), now_utc)
     async with export_sem:  # Releases permit on return, exception, OR asyncio.CancelledError
         return await db.execute(query)
 ```
@@ -183,7 +184,7 @@ def get_profile(user_id):
 ```
 
 * **Probe:** Pause `Reader A` right after `db.load(v1)`. Let `Writer B` commit `v2`, delete the cache entry, and return `200 OK` to the customer. Resume `Reader A`: it writes `v1` with a 1-hour TTL, reverting a confirmed save! (The [October 2025 AWS DynamoDB DNS outage](https://aws.amazon.com/message/101925/) followed this exact check-then-act pattern when a stalled enactor overwrote a newer DNS plan.)
-* **Fix:** Either delete the cache if `L = λW` shows DB load is tiny (`50 req/s × 1 ms = 0.05` concurrent DB calls), or advance a monotonic generation key on invalidation and fill conditionally (`set_if_generation_matches`).
+* **Fix:** Either delete the cache if replayed bursts still meet latency without it (`L = λW` gives a mean of only `50 req/s × 1 ms = 0.05` concurrent DB calls, but says nothing about peaks), or advance a monotonic generation key on invalidation and fill conditionally (`set_if_generation_matches`).
 
 ![Distributed Correctness: Pre-Mortems, End-to-End & Monotonicity](images/11-pre-mortem-e2e-monotonicity.jpg)
 
@@ -210,6 +211,7 @@ SET score = EXCLUDED.score, event_ts = EXCLUDED.event_ts;
   SET score = EXCLUDED.score, event_ts = EXCLUDED.event_ts
   WHERE EXCLUDED.event_ts >= user_features.event_ts;
   ```
+  `>=` lets a corrected rerun of the same day land. With unique versions, as in the diagram above, use `>`.
 
 ---
 
@@ -221,13 +223,13 @@ SET score = EXCLUDED.score, event_ts = EXCLUDED.event_ts;
 
 ### Example 11: Concurrency Starvation at 4% CPU (*Little's Law* + *Mechanical Sympathy* + *USE Method*)
 
-* **Symptom:** A worker mutates 100,000 Bigtable rows at `50 batches/sec` (33 minutes) while worker CPU sits at **4%**. Adding more CPU cores changes nothing.
+* **Symptom:** A worker sends 100,000 Bigtable mutation batches at `50 batches/sec` (33 minutes) while worker CPU sits at **4%**. Adding more CPU cores changes nothing.
 * **Little's Law probe (`L = λW`):** *(Assumptions: stationary interval, bounded system; `L` = mean batches in flight, `λ` = completions/sec, `W` = mean seconds per RPC.)* With synchronous calls (`L = 1`) and `W = 0.020 s` (20 ms RTT), throughput is mathematically capped at `λ = 1 / 0.020 = 50 batches/sec`.
 * **Mechanical Sympathy + USE check:** Before cranking concurrency to 100, check storage tablet CPU/queue saturation (*USE Method*), reuse one gRPC channel pool instead of rebuilding TLS connections per partition, and **sort keys by row-key prefix** so each batch hits 1 tablet instead of fanning out across 40 tablets. Raising `L` from `1` to `8` (`asyncio.Semaphore(8)`) lifts throughput `~8×` on a single core.
 
 ### Example 12: Sizing Pool Headroom for the Queueing Knee (*Utilization Knee* + *Work Amplification*)
 
-* **The 90% CPU proposal:** Raising an online pool's target utilization from `65%` to `90%` saves 25% on VMs—until a minor traffic burst hits.
+* **The 90% CPU proposal:** Raising an online pool's target utilization from `65%` to `90%` saves 28% on VMs—until a minor traffic burst hits.
 * **Queueing probe:** In a stable [M/M/1 model](https://www.cise.ufl.edu/~nemo/cop5615/tld/info/queuing.html) *(Poisson arrivals, 1 server, exponential service times, unlimited queue; units: seconds)*, mean response time divided by mean service time is `1 / (1 − ρ)`:
   * `ρ = 0.50` $\rightarrow$ `2.0×` · `ρ = 0.70` $\rightarrow$ `3.3×` · `ρ = 0.90` $\rightarrow$ **`10.0×`** · `ρ = 0.95` $\rightarrow$ **`20.0×`**!
   * *Limitation:* Multi-server pools (`M/M/c`) and bounded queues alter exact numbers, but the nonlinear knee remains: running at 90% leaves zero margin when 1 of 3 zones fails over (`+50%` load pushes `ρ > 1.0`). Cut **Work Amplification** first (don't move 800 GB to change 2 GB of rows!) before shaving online safety headroom.
@@ -236,7 +238,7 @@ SET score = EXCLUDED.score, event_ts = EXCLUDED.event_ts;
 
 ### Example 13: Hot-Key Stragglers & 11-Minute Cold Starts (*Critical Path* + *Tail Latency & Skew* + *Cold-Start Overhead*)
 
-* **Skew & Critical Path:** 99 executors finish in `30s` and sit idle for `8 minutes` because 1 executor received `40%` of all rows (`merchant_id = NULL` or one mega-tenant). Doubling cluster size from 100 to 200 nodes saves **0 seconds**! Salt or split heavy-hitter keys and filter `NULL` keys before the shuffle.
+* **Skew & Critical Path:** 99 executors finish in `30s` and sit idle for `8 minutes` because 1 executor received `15%` of all rows (`merchant_id = NULL` or one mega-tenant). Doubling cluster size from 100 to 200 nodes saves **0 seconds**! Salt or split heavy-hitter keys and filter `NULL` keys before the shuffle.
 * **Cold-Start Overhead:** An orchestrator launches 18 separate ephemeral Spark clusters across reconciliation phases (`PREPARE` $\rightarrow$ 8× `DIFF` $\rightarrow$ `GUARD` $\rightarrow$ 8× `DELETE`), spending **11 minutes spinning up containers and listing buckets** for **1 minute of actual I/O**. Collapse phases into one warm session and hoist `storage.list` outside chunk loops.
 
 ---
@@ -270,8 +272,15 @@ SET score = EXCLUDED.score, event_ts = EXCLUDED.event_ts;
 * **The math of congestive collapse:** Mobile App (`4 tries`) $\rightarrow$ Gateway (`4 tries`) $\rightarrow$ Worker (`4 tries` + unbounded `asyncio.Queue()`) $\rightarrow$ DB. During a 5-second DB blip, **1 user tap becomes `4 × 4 × 4 = 64` DB attempts** ([Google SRE](https://sre.google/sre-book/addressing-cascading-failures/)). After the DB recovers, workers spend the next two hours burning 100% of capacity on queued requests whose callers timed out minutes ago ([AWS EC2 Oct 2025 congestive collapse](https://aws.amazon.com/message/101925/)).
 * **Compact fix:** Bound every queue, shed expired requests before touching storage, and cap retries to **one layer with a 10% retry budget**:
   ```python
-  if time.monotonic() >= req.deadline_monotonic or work_queue.full():
-      return Response(status=503, headers={"Retry-After": "5"})  # Fast backpressure!
+  # On arrival: refuse work the bounded queue has no room for
+  if work_queue.full():
+      return Response(status=503, headers={"Retry-After": "5"})
+  work_queue.put_nowait(req)
+
+  # In the worker: drop requests that expired while queued, before touching the DB
+  req = await work_queue.get()
+  if time.monotonic() < req.deadline_monotonic:
+      await handle(req)
   ```
 
 ![Overload & Recovery: Static Stability & Ruin-and-Restore](images/14-static-stability-ruin-restore.jpg)
@@ -301,8 +310,8 @@ DROP TABLE IF EXISTS reports;
 ```
 
 * **Probe against real historical states (not just an empty CI database!):**
-  * If a customer has a saved approval (`approvals.revision REFERENCES revisions(id)`), `DROP TABLE revisions` **aborts with a foreign-key error**.
-  * If a customer has only unapproved draft `reports`, no foreign key fires—**the upgrade succeeds (`exit 0`) and deletes every customer draft**!
+  * If a customer has a saved approval (`approvals.revision REFERENCES revisions(id)`), `DROP TABLE revisions` **aborts with a foreign-key error**, but only when foreign keys are on. SQLite leaves them off by default.
+  * If a customer has only unapproved draft `reports`, or foreign keys are off, nothing blocks the drops—**the upgrade succeeds (`exit 0`) and deletes every customer report**!
   * And during rolling deploys, never reuse old flags or drop columns while v1 servers still run ([Knight Capital's 2012 rollout missed 1 of 8 servers](https://www.sec.gov/files/litigation/admin/2013/34-70694.pdf), triggering dead flag code that lost **$460M in 45 minutes**).
 * **Fix:** Follow **Expand** (add `submissions`, teach readers both schemas) $\rightarrow$ **Migrate** (dual-write & backfill while rollback to v1 still works) $\rightarrow$ **Contract** (drop legacy tables only after the rollback window closes).
 
@@ -336,7 +345,7 @@ async def export_invoices(req: ExportRequest, caller: AuthenticatedUser):
 
 ### Example 21: Mutable GitHub Action Tags & Forgotten PII Copies (*Transitive Trust* + *Toxic Data*)
 
-* **Transitive Trust:** In March 2025, attackers compromised [`tj-actions/changed-files` and repointed mutable version tags (`@v35`, `@v45`) to a malicious commit](https://github.com/advisories/GHSA-mrrh-fwg8-r2c3) that dumped CI runner memory secrets across 23,000+ repositories.
+* **Transitive Trust:** In March 2025, attackers compromised [`tj-actions/changed-files` and repointed mutable version tags (`@v35`, `@v45`) to a malicious commit](https://github.com/advisories/GHSA-mrrh-fwg8-r2c3) that dumped CI runner secrets into build logs. More than 23,000 repositories used the action, and Endor Labs [found 218 that leaked secrets](https://www.endorlabs.com/learn/blast-radius-of-the-tj-actions-changed-files-supply-chain-attack).
   ```yaml
   # BAD: Tag owner (or attacker) can move @v2 tomorrow without your review
   - uses: third-party/action@v2
@@ -374,7 +383,7 @@ async def export_invoices(req: ExportRequest, caller: AuthenticatedUser):
 
 ### Example 24: Exit Codes Beat Log Prompts, and Code Boundaries Beat "Ignore Injection" (*Could This Be Code?* + *Lethal Trifecta* + *Compounding Error* + *Independent Judge*)
 
-* **Could This Be Code?** In [examples/test_decisions.py](../examples/test_decisions.py#L67-L78) (`python3 examples/test_decisions.py AgentGate -v`), checking `"PASS" in log` (or asking a model whether tests passed) returns `True` when test 1 prints `"PASS"` and test 2 dies with `SIGKILL (-9)`. A 1-line deterministic function (`return exit_code == 0`) is faster, $0, and unbreakable. Route date math, schema checks, arithmetic and routing tables to plain code.
+* **Could This Be Code?** In [examples/test_decisions.py](../examples/test_decisions.py#L68-L78) (`python3 examples/test_decisions.py AgentGate -v`), checking `"PASS" in log` (or asking a model whether tests passed) returns `True` when test 1 prints `"PASS"` and test 2 dies with `SIGKILL (-9)`. A 1-line deterministic function (`return exit_code == 0`) is faster, $0, and unbreakable. Route date math, schema checks, arithmetic and routing tables to plain code.
 * **Lethal Trifecta:** An agent that simultaneously holds **(1) Private Data** (internal repo/DB tokens), reads **(2) Untrusted Text** (public GitHub issues, emails, web pages) and has **(3) External Egress** (posting comments, outbound HTTP) can be prompt-injected into exfiltrating secrets ([GitHub MCP exploit, May 2025](https://invariantlabs.ai/blog/mcp-github-vulnerability)). Cut at least one leg **outside the model** in tool/network permissions.
 * **Compounding Error (`pⁿ`) & Independent Judge:** *(Model assumptions: `n` required sequential steps, conditional step success `p = 0.95` given prior successes, no self-repair $\rightarrow$ `0.95¹⁰ ≈ 60%`, `0.95²⁰ ≈ 36%`.)* Insert deterministic code verifiers (typecheck, schema parse, test run) between agent steps, and run code review in a separate **Independent Judge** context blinded to the author agent's rationale ([LLM self-preference bias](https://arxiv.org/abs/2404.13076)).
 
@@ -382,7 +391,7 @@ async def export_invoices(req: ExportRequest, caller: AuthenticatedUser):
 
 ### Example 25: Prefix Cache Busting, Deleting Old Scaffolds & Approval Fatigue (*Context Economics* + *Scaffold Half-Life* + *Ironies of Automation*)
 
-* **Context Economics:** Putting `f"Current time: {datetime.now()}"` on **Line 1** of a 40,000-token system prompt + dumping 40 unused MCP tool schemas invalidates 100% of KV-prefix cache hits on every turn, multiplying latency/cost and degrading accuracy ([context rot](https://research.trychroma.com/context-rot)). Keep a frozen static prefix at the top and bind only the 2–3 tools needed for the step.
+* **Context Economics:** Putting `f"Current time: {datetime.now()}"` on **Line 1** of a 40,000-token system prompt changes the prefix on every call, so nothing after it is reused from the KV cache. Dumping 40 unused MCP tool schemas adds cost and noise to every turn ([context rot](https://research.trychroma.com/context-rot)). Put the time in the latest message, and pick the few tools the whole session needs up front: changing tools between steps [invalidates the cached prefix too](https://platform.claude.com/docs/en/build-with-claude/prompt-caching).
 * **Scaffold Half-Life (*The Bitter Lesson*):** On every model generation upgrade, disable brittle regex output-repair shims and 6-step prompt chains one at a time against your eval suite—delete workarounds the new model no longer needs, while keeping hard external schema and auth parsers.
 * **Ironies of Automation:** Asking a human `"Allow command? [Y/n]"` 40 times per hour trains reflex click-through, so they click `"Yes"` on `DROP PROD` too. Automate safe read-only/sandboxed checks silently, and interrupt humans **only** on irreversible one-way doors with a clear diff of blast radius and rollback steps.
 
@@ -396,7 +405,7 @@ Strong lenses pull against each other on purpose. When two teammates cite opposi
 |---|---|---|
 | **Delete-First** — Remove an odd sleep/validation stage | **Chesterton's Fence** — It may block a rare prod race | Check `git log -S` for the original incident and replay concurrent/historical inputs in scratch without it. |
 | **Simple vs. Easy** — Unbraid policy from HTTP/DB hooks | **Local Reasoning** — Don't scatter 1 flow across 6 tiny files | Check whether policy and I/O ever vary, fail or get tested separately. Extract pure decisions; keep 1-caller glue inline. |
-| **Honest Names & Units** — Rename unitless `timeout` field | **Hyrum's Law / Mixed-Version** — Callers rely on wire key | Parse wire `timeout` into `timeout_ms: int` at entry today; rename wire JSON only via Expand $\rightarrow$ Dual-Read $\rightarrow$ Contract. |
+| **Honest Names & Units** — Rename unitless `timeout` field | **Hyrum's Law / Mixed-Version** — Callers rely on wire key | Parse wire `timeout` into `timeout_s: int` at entry today; rename wire JSON only via Expand $\rightarrow$ Dual-Read $\rightarrow$ Contract. |
 | **Single Source of Truth** — Read one authoritative store | **Static Stability** — Keep working when control plane dies | Sever the authority in a test: verify bounded-TTL local fallback keeps running and reconciles cleanly on reconnect. |
 | **Unit Economics** — Run pools at 90% CPU to cut VM spend | **Utilization Knee** — 90% utilization explodes burst queues | Replay peak burst + 1-zone failover; price the highest utilization that still meets P99 latency and recovery SLOs. |
 | **Compounding Error** — Add checkpoints in agent chains | **Ironies of Automation** — Frequent prompts cause click-through | Run deterministic checks automatically in code; page a human only for irreversible one-way doors with full context. |
@@ -425,7 +434,7 @@ Every lens below links to its canonical **Core Question**, **What it catches**, 
 Project this workflow during a PR review, design RFC walkthrough or incident postmortem:
 
 1. **Write the 1-sentence user promise (2 min):** *"Every read started after profile save sees the new profile; unapproved customer drafts survive upgrade and rollback."*
-2. **Check Gate 1 before reading internals (3 min):** Ask *Proportional Weight*, *Delete-First* and *Could This Be Data?*: can 400 lines of wrappers collapse into a 25-line function or a 6-row static table? If yes, simplify before reviewing anything else.
+2. **Check Gate 1 before reading internals (3 min):** Ask *Proportional Weight*, *Delete-First* and *Could This Be Data?*: can 400 lines of wrappers collapse into a 25-line function or a 6-row static table? If yes, check it for data loss and access bugs (Gate 2), then simplify before reviewing anything else.
 3. **Pick 1 attacking lens + 1 defending countercheck (3 min):**
    * *PR / Feature code:* `Proportional Weight` · `Parse, Don't Validate` · `Near-Miss Pass` · `Interleavings`
    * *Migration / Schema / Config:* `Mixed-Version Window` · `Hyrum's Law` · `Data Is a Deploy` · `One-Way Doors`

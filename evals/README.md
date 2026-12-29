@@ -28,7 +28,7 @@ Each repeat gives each case to all four variants. The runner shuffles assignment
 Keep the three splits separate. All cases are public and synthetic. They can expose a regression here, but cannot establish general model performance.
 
 - The default `dev` split includes seven cases. Case 02 closely resembles the cache example in both playbooks. It tests whether the reviewer can apply the example.
-- Use `--split paired` for two PR reviews with identical code and different contracts. Give each to a fresh reviewer. Check whether the method both identifies a regression where reachable and clears the valid implementation.
+- Use `--split paired` for two pairs of PR reviews. Each pair has identical code and different contracts. Cases 11 and 12 test a regression. Cases 13 and 14 test whether added code earns its weight. Give each review to a fresh reviewer. Check whether the method both reports the defect where the contract makes it one and clears the valid implementation.
 - Freeze the candidate, rubric and budgets before using `--split holdout` on three additional cases. Keep their answers outside the development loop.
 
 ## 2. Collect reviews
