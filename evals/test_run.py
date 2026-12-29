@@ -1,5 +1,6 @@
 """Exercise scoring on invented grades and validate the packet boundary."""
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -128,3 +129,16 @@ class PacketsTest(unittest.TestCase):
             self.assertNotEqual(result.returncode, 0)
             self.assertEqual(marker.read_text(encoding="utf-8"), "local copy")
             self.assertFalse((existing / "engineering-review-lenses").exists())
+
+    def test_installer_defaults_link_claude_codex_and_agy(self):
+        installer = run.ROOT / "scripts" / "install-skills.sh"
+        expected_src = (run.ROOT / "skills" / "engineering-review-lenses").resolve()
+        expected_book = (run.ROOT / "playbooks" / "engineering-review-lenses.md").resolve()
+        with tempfile.TemporaryDirectory() as tmp:
+            env = {**os.environ, "HOME": tmp}
+            subprocess.run([str(installer)], env=env, check=True, capture_output=True)
+            for rel in (".claude/skills", ".codex/skills", ".gemini/config/skills"):
+                dest = Path(tmp) / rel / "engineering-review-lenses"
+                self.assertTrue(dest.is_symlink())
+                self.assertEqual(dest.resolve(), expected_src)
+                self.assertEqual((dest / "playbook.md").resolve(), expected_book)

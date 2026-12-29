@@ -1,6 +1,6 @@
 # Engineering Playbooks
 
-Review a pull request by testing what could break. Pick a question from the playbook, run its probe, and check for false positives before reporting a bug. Use it by hand or install the code review skill for Claude Code and Codex.
+Review a pull request by testing what could break. Pick a question from the playbook, run its probe, and check for false positives before reporting a bug. Use it by hand or install the code review skill for Claude Code, Codex and Antigravity (`agy`).
 
 ## Engineering review lenses
 
@@ -28,7 +28,7 @@ For your own change, choose a [review mode](playbooks/engineering-review-lenses.
 
 ### Install the skill
 
-The installer links the skill directory into Claude Code and Codex. Keep the checkout in place. To install for one project, pass its skills directory. Claude Code reads `.claude/skills` and Codex reads `.agents/skills`.
+The installer links the skill directory into Claude Code, Codex and Antigravity (`agy`). Keep the checkout in place. To install for one project, pass its skills directory. Claude Code reads `.claude/skills`; Codex and Antigravity read `.agents/skills`.
 
 ```sh
 ./scripts/install-skills.sh
