@@ -6,7 +6,7 @@ SKILLS_SRC="${REPO_ROOT}/skills"
 
 TARGETS=("$@")
 if [[ ${#TARGETS[@]} -eq 0 ]]; then
-  TARGETS=("${HOME}/.claude/skills" "${HOME}/.codex/skills")
+  TARGETS=("${HOME}/.claude/skills" "${HOME}/.codex/skills" "${HOME}/.gemini/config/skills")
 fi
 
 for target_dir in "${TARGETS[@]}"; do
