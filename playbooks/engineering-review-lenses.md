@@ -2,7 +2,7 @@
 
 A migration starts successfully on an empty database. Does it still start on a customer's oldest supported database, and can they read yesterday's work? Start with the promise that matters to the user. Pick a lens that could expose a violation and one that could explain why the current design is correct.
 
-[Review modes](#review-modes) · [Evidence and severity](#evidence-and-severity) · [Triage priority](#triage-priority) · [Pick by symptom](#pick-by-symptom) · [Tradeoffs](#11-when-lenses-disagree) · [Worked example](#12-worked-example) · [Prompts](#13-ready-to-use-prompt-recipes)
+[Illustrated guide](../docs/visual-guide.md) · [Review modes](#review-modes) · [Evidence and severity](#evidence-and-severity) · [Triage priority](#triage-priority) · [Pick by symptom](#pick-by-symptom) · [Tradeoffs](#11-when-lenses-disagree) · [Worked example](#12-worked-example) · [Prompts](#13-ready-to-use-prompt-recipes)
 
 ## How to Use It
 
