@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" role="img" aria-label="Distributed Correctness: Pre-Mortems, End-to-End &amp; Monotonicity">
+  <defs>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Helvetica, Arial, sans-serif; }
+      .mono { font-family: "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace; }
+    </style>
+    <filter id="shadow" x="-4%" y="-4%" width="108%" height="110%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#334155"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#15803D"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#0369A1"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#B45309"/>
+    </marker>
+  </defs>
+  <rect x="2" y="2" width="1596" height="896" rx="18" fill="#F8F7F2" stroke="#E2E0D8" stroke-width="2"/>
+  <text x="800" y="62" class="sans" font-size="40" font-weight="800" fill="#0F172A" text-anchor="middle" letter-spacing="-0.02em">Distributed Correctness: Pre-Mortems, End-to-End &amp; Monotonicity</text>
+  <text x="800" y="98" class="sans" font-size="21" font-weight="500" fill="#64748B" text-anchor="middle">Test SIGKILL between writes, verify delivery at the final store, and guard out-of-order replays at storage</text>
+  <line x1="48" y1="118" x2="1552" y2="118" stroke="#E2E0D8" stroke-width="2"/>
+  <rect x="48" y="142" width="726" height="314" rx="16" fill="#FFFFFF" stroke="#D6D3C9" stroke-width="2" filter="url(#shadow)"/>
+  <path d="M50,158 a14,14 0 0 1 14,-14 h694 a14,14 0 0 1 14,14 v38 h-722 z" fill="#FEF2F2"/>
+  <line x1="48" y1="196" x2="774" y2="196" stroke="#FCA5A5" stroke-width="1.5"/>
+  <rect x="72" y="156" width="132" height="28" rx="14.0" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.5"/>
+  <text x="138.0" y="175.04" class="sans" font-size="15" font-weight="700" fill="#991B1B" text-anchor="middle">CRASH WINDOW</text>
+  <text x="216" y="178" class="sans" font-size="22.6" font-weight="800" fill="#991B1B" text-anchor="start">Adversarial Pre-Mortem (Jepsen SIGKILL Probe)</text>
+  <rect x="80" y="220" width="206" height="126" rx="12" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="2"/>
+  <text x="98" y="251" class="sans" font-size="19" font-weight="800" fill="#991B1B" text-anchor="start">1. Premature Flag</text>
+  <text x="98" y="278" class="sans" font-size="16.5" font-weight="500" fill="#334155" text-anchor="start">Job setup writes</text>
+  <text x="98" y="300" class="sans" font-size="16.5" font-weight="500" fill="#334155" text-anchor="start">_SUCCESS marker</text>
+  <text x="98" y="322" class="sans" font-size="16.5" font-weight="500" fill="#334155" text-anchor="start">before data shards!</text>
+  <line x1="288" y1="283" x2="326" y2="283" stroke="#DC2626" stroke-width="3" marker-end="url(#arr-red)"/>
+  <rect x="330" y="220" width="198" height="126" rx="12" fill="#FFFBEB" stroke="#FCD34D" stroke-width="2"/>
+  <text x="348" y="251" class="sans" font-size="19" font-weight="800" fill="#92400E" text-anchor="start">2. SIGKILL @ 50%</text>
+  <text x="348" y="278" class="sans" font-size="16.5" font-weight="500" fill="#334155" text-anchor="start">Spot preemption</text>
+  <text x="348" y="300" class="sans" font-size="16.5" font-weight="500" fill="#334155" text-anchor="start">kills worker after</text>
+  <text x="348" y="322" class="sans" font-size="15.7" font-weight="500" fill="#334155" text-anchor="start">2 of 4 Parquet files</text>
+  <line x1="530" y1="283" x2="566" y2="283" stroke="#DC2626" stroke-width="3" marker-end="url(#arr-red)"/>
+  <rect x="570" y="220" width="174" height="126" rx="12" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="2"/>
+  <text x="588" y="251" class="sans" font-size="18.9" font-weight="800" fill="#991B1B" text-anchor="start">3. Silent Loss</text>
+  <text x="588" y="278" class="sans" font-size="14.9" font-weight="500" fill="#334155" text-anchor="start">Reader trusts flag</text>
+  <text x="588" y="300" class="sans" font-size="15.8" font-weight="500" fill="#334155" text-anchor="start">&amp; trains model on</text>
+  <text x="588" y="322" class="sans" font-size="16.5" font-weight="500" fill="#334155" text-anchor="start">half the data!</text>
+  <text x="411" y="418" class="sans" font-size="14.5" font-weight="800" fill="#166534" text-anchor="middle">Fix: Write shards to staging prefix, verify counts/checksums, write manifest pointer LAST.</text>
+  <rect x="48" y="484" width="726" height="314" rx="16" fill="#FFFFFF" stroke="#D6D3C9" stroke-width="2" filter="url(#shadow)"/>
+  <path d="M50,500 a14,14 0 0 1 14,-14 h694 a14,14 0 0 1 14,14 v38 h-722 z" fill="#FFFBEB"/>
+  <line x1="48" y1="538" x2="774" y2="538" stroke="#FCD34D" stroke-width="1.5"/>
+  <rect x="72" y="498" width="141" height="28" rx="14.0" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.5"/>
+  <text x="142.5" y="517.04" class="sans" font-size="15" font-weight="700" fill="#92400E" text-anchor="middle">MIDDLEMAN ACK</text>
+  <text x="225" y="520" class="sans" font-size="23.2" font-weight="800" fill="#92400E" text-anchor="start">End-to-End Argument (Saltzer, Reed &amp; Clark)</text>
+  <rect x="80" y="564" width="184" height="118" rx="12" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="2"/>
+  <text x="98" y="595" class="sans" font-size="19" font-weight="800" fill="#0F172A" text-anchor="start">Client</text>
+  <text x="98" y="622" class="sans" font-size="16.5" font-weight="500" fill="#334155" text-anchor="start">Receives HTTP</text>
+  <text x="98" y="644" class="sans" font-size="16.5" font-weight="500" fill="#334155" text-anchor="start">200 OK receipt</text>
+  <rect x="304" y="564" width="204" height="118" rx="12" fill="#FFFBEB" stroke="#FCD34D" stroke-width="2"/>
+  <text x="322" y="595" class="sans" font-size="19" font-weight="800" fill="#92400E" text-anchor="start">Broker / Gateway</text>
+  <text x="322" y="622" class="sans" font-size="16.5" font-weight="500" fill="#334155" text-anchor="start">Acknowledges</text>
+  <text x="322" y="644" class="sans" font-size="16.5" font-weight="500" fill="#334155" text-anchor="start">enqueue only!</text>
+  <rect x="548" y="564" width="194" height="118" rx="12" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="2"/>
+  <text x="566" y="595" class="sans" font-size="19" font-weight="800" fill="#991B1B" text-anchor="start">Consumer Crash</text>
+  <text x="566" y="622" class="sans" font-size="16.5" font-weight="500" fill="#334155" text-anchor="start">Fails before DB</text>
+  <text x="566" y="644" class="sans" font-size="16.5" font-weight="500" fill="#334155" text-anchor="start">commit -&gt; lost!</text>
+  <line x1="266" y1="608" x2="300" y2="608" stroke="#334155" stroke-width="2.8" marker-end="url(#arr-slate)"/>
+  <line x1="300" y1="640" x2="266" y2="640" stroke="#15803D" stroke-width="2.8" marker-end="url(#arr-green)"/>
+  <line x1="510" y1="623" x2="544" y2="623" stroke="#DC2626" stroke-width="3" stroke-dasharray="5,4" marker-end="url(#arr-red)"/>
+  <text x="411" y="756" class="sans" font-size="14.6" font-weight="700" fill="#92400E" text-anchor="middle">Measure completion at the final authoritative store — hop receipts only prove acceptance.</text>
+  <rect x="826" y="142" width="726" height="656" rx="16" fill="#FFFFFF" stroke="#D6D3C9" stroke-width="2" filter="url(#shadow)"/>
+  <path d="M828,158 a14,14 0 0 1 14,-14 h694 a14,14 0 0 1 14,14 v38 h-722 z" fill="#F0FDF4"/>
+  <line x1="826" y1="196" x2="1552" y2="196" stroke="#86EFAC" stroke-width="1.5"/>
+  <rect x="850" y="156" width="132" height="28" rx="14.0" fill="#F0FDF4" stroke="#86EFAC" stroke-width="1.5"/>
+  <text x="916.0" y="175.04" class="sans" font-size="15" font-weight="700" fill="#166534" text-anchor="middle">REPLAY GUARD</text>
+  <text x="994" y="178" class="sans" font-size="22.6" font-weight="800" fill="#166534" text-anchor="start">Monotonic Idempotency at the Storage Boundary</text>
+  <path d="M868,238 v106 a116.0,14 0 0 0 232,0 v-106 z" fill="#F0F9FF" stroke="#7DD3FC" stroke-width="2"/>
+  <ellipse cx="984.0" cy="238" rx="116.0" ry="14" fill="#F0F9FF" stroke="#7DD3FC" stroke-width="2"/>
+  <path d="M868,260 a116.0,14 0 0 0 232,0" fill="none" stroke="#7DD3FC" stroke-width="1.5"/>
+  <text x="984.0" y="287.0" class="sans" font-size="19" font-weight="800" fill="#075985" text-anchor="middle">Feature Table</text>
+  <text x="984.0" y="311.0" class="sans" font-size="16" font-weight="600" fill="#334155" text-anchor="middle">Stored: v11 (Today)</text>
+  <rect x="868" y="424" width="232" height="120" rx="12" fill="#FFFBEB" stroke="#FCD34D" stroke-width="2"/>
+  <text x="886" y="455" class="sans" font-size="19" font-weight="800" fill="#92400E" text-anchor="start">Delayed Backfill</text>
+  <text x="886" y="482" class="sans" font-size="16.5" font-weight="500" fill="#334155" text-anchor="start">Airflow rerun arrives</text>
+  <text x="886" y="504" class="sans" font-size="16.5" font-weight="500" fill="#334155" text-anchor="start">with v10 (Yesterday)</text>
+  <line x1="1102" y1="291" x2="1168" y2="291" stroke="#DC2626" stroke-width="3" marker-end="url(#arr-red)"/>
+  <line x1="1102" y1="484" x2="1168" y2="320" stroke="#DC2626" stroke-width="2.8" stroke-dasharray="5,4" marker-end="url(#arr-red)"/>
+  <line x1="1102" y1="484" x2="1168" y2="550" stroke="#15803D" stroke-width="3.2" marker-end="url(#arr-green)"/>
+  <rect x="1174" y="220" width="344" height="184" rx="12" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="2"/>
+  <text x="1192" y="251" class="sans" font-size="18.9" font-weight="800" fill="#991B1B" text-anchor="start">✕ Blind Upsert (Scheduler-Only)</text>
+  <text x="1192" y="278" class="sans" font-size="16.4" font-weight="500" fill="#334155" text-anchor="start">Relies on Airflow max_active_runs=1.</text>
+  <text x="1192" y="301" class="sans" font-size="15.5" font-weight="500" fill="#334155" text-anchor="start">Manual backfill overwrites v11 -&gt; v10!</text>
+  <text x="1192" y="324" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start">Production silently regresses 24h.</text>
+  <rect x="1174" y="444" width="344" height="316" rx="12" fill="#F0FDF4" stroke="#86EFAC" stroke-width="2"/>
+  <text x="1192" y="475" class="sans" font-size="19.5" font-weight="800" fill="#166534" text-anchor="start">✓ Conditional Version Guard</text>
+  <text x="1192" y="502" class="sans" font-size="16.5" font-weight="500" fill="#334155" text-anchor="start">Enforce monotonicity at the single</text>
+  <text x="1192" y="524" class="sans" font-size="16.5" font-weight="500" fill="#334155" text-anchor="start">authoritative writer:</text>
+  <text x="1192" y="546" class="sans" font-size="16.5" font-weight="500" fill="#334155" text-anchor="start"></text>
+  <text x="1192" y="568" class="sans" font-size="16.5" font-weight="500" fill="#334155" text-anchor="start">ON CONFLICT (user_id) DO UPDATE</text>
+  <text x="1192" y="590" class="sans" font-size="16.5" font-weight="500" fill="#334155" text-anchor="start">SET score = EXCLUDED.score,</text>
+  <text x="1192" y="612" class="sans" font-size="16.5" font-weight="500" fill="#334155" text-anchor="start">    ver   = EXCLUDED.ver</text>
+  <text x="1192" y="634" class="sans" font-size="16.5" font-weight="500" fill="#334155" text-anchor="start">WHERE EXCLUDED.ver &gt; features.ver;</text>
+  <text x="1192" y="656" class="sans" font-size="16.5" font-weight="500" fill="#334155" text-anchor="start"></text>
+  <text x="1192" y="678" class="sans" font-size="16.5" font-weight="500" fill="#334155" text-anchor="start">Stale v10 is rejected; v11 survives</text>
+  <text x="1192" y="700" class="sans" font-size="16.5" font-weight="500" fill="#334155" text-anchor="start">(use &gt;= for same-day corrections).</text>
+  <rect x="48" y="822" width="1504" height="50" rx="10" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.8"/>
+  <text x="800" y="854" class="sans" font-size="19" font-weight="700" fill="#0F172A" text-anchor="middle">§3 Distributed Correctness: Never delegate storage invariants to external job schedulers or hop receipts</text>
+</svg>

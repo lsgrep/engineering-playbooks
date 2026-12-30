@@ -38,19 +38,30 @@ def schedule(answers, repeats):
 def prepare(out, split, repeats, baseline_rev=ORIGINAL):
     if out == ROOT or ROOT in out.parents:
         raise ValueError("Choose a new directory outside the repository.")
+    if out.exists() and (not out.is_dir() or any(out.iterdir())):
+        raise ValueError("Choose an empty or new directory.")
     if repeats < 1:
         raise ValueError("Use at least one repeat.")
     answers = {k: v for k, v in load(HERE / "answers.json").items() if v["split"] == split}
     if not answers:
         raise ValueError(f"No cases in split {split}.")
+    baseline_sha = subprocess.check_output(
+        ["git", "rev-parse", f"{baseline_rev}^{{commit}}"], cwd=ROOT, text=True
+    ).strip()
+    revised_sha = subprocess.check_output(
+        ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
+    ).strip()
+    revised_dirty = bool(subprocess.check_output(
+        ["git", "status", "--porcelain", "--", SKILL, PLAYBOOK], cwd=ROOT, text=True
+    ).strip())
     files = {"SKILL.md": SKILL, "playbook.md": PLAYBOOK}
     references = {
         "original": {name: subprocess.check_output(
-            ["git", "show", f"{baseline_rev}:{path}"], cwd=ROOT
+            ["git", "show", f"{baseline_sha}:{path}"], cwd=ROOT
         ) for name, path in files.items()},
         "revised": {name: (ROOT / path).read_bytes() for name, path in files.items()},
     }
-    out.mkdir()
+    out.mkdir(parents=True, exist_ok=True)
     grading = out / "grading"
     (grading / "reviews").mkdir(parents=True)
     save(grading / "answers.json", answers)
@@ -77,6 +88,9 @@ def prepare(out, split, repeats, baseline_rev=ORIGINAL):
         manifest[token] = {"variant": variant, "case": case, "repeat": repeat,
                            **dict.fromkeys(USAGE)}
         grades[token] = {"case": case, "matches": None, "false_positives": None, "timed_out": False}
+    save(out / "trial.json", {"split": split, "repeats": repeats,
+                              "baseline_rev": baseline_sha, "revised_rev": revised_sha,
+                              "revised_dirty": revised_dirty})
     save(out / "manifest.json", manifest)
     save(grading / "grades.json", grades)
     print(f"Prepared {len(jobs)} packets in {out / 'inputs'}")

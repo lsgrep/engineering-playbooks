@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" role="img" aria-label="Evidence &amp; Observability: Goodhart&#x27;s Law, Disproof &amp; Lineage">
+  <defs>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Helvetica, Arial, sans-serif; }
+      .mono { font-family: "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace; }
+    </style>
+    <filter id="shadow" x="-4%" y="-4%" width="108%" height="110%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#334155"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#15803D"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#0369A1"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#B45309"/>
+    </marker>
+  </defs>
+  <rect x="2" y="2" width="1596" height="896" rx="18" fill="#F8F7F2" stroke="#E2E0D8" stroke-width="2"/>
+  <text x="800" y="62" class="sans" font-size="40" font-weight="800" fill="#0F172A" text-anchor="middle" letter-spacing="-0.02em">Evidence &amp; Observability: Goodhart&#x27;s Law, Disproof &amp; Lineage</text>
+  <text x="800" y="98" class="sans" font-size="21" font-weight="500" fill="#64748B" text-anchor="middle">Measure end-to-end user wait time, falsify risky bets early, and stamp lineage to explain any single output</text>
+  <line x1="48" y1="118" x2="1552" y2="118" stroke="#E2E0D8" stroke-width="2"/>
+  <rect x="48" y="142" width="726" height="326" rx="16" fill="#FFFFFF" stroke="#D6D3C9" stroke-width="2" filter="url(#shadow)"/>
+  <path d="M50,158 a14,14 0 0 1 14,-14 h694 a14,14 0 0 1 14,14 v38 h-722 z" fill="#FEF2F2"/>
+  <line x1="48" y1="196" x2="774" y2="196" stroke="#FCA5A5" stroke-width="1.5"/>
+  <rect x="72" y="156" width="114" height="28" rx="14.0" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.5"/>
+  <text x="129.0" y="175.04" class="sans" font-size="15" font-weight="700" fill="#991B1B" text-anchor="middle">§9 METRICS</text>
+  <text x="198" y="178" class="sans" font-size="24" font-weight="800" fill="#991B1B" text-anchor="start">Goodhart&#x27;s Law: The Post-Queue Latency Trap</text>
+  <rect x="80" y="224" width="156" height="118" rx="12" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="2"/>
+  <text x="98" y="255" class="sans" font-size="16.4" font-weight="800" fill="#991B1B" text-anchor="start">Impatient User</text>
+  <text x="98" y="282" class="sans" font-size="16" font-weight="500" fill="#334155" text-anchor="start">abandons at</text>
+  <text x="98" y="304" class="sans" font-size="16" font-weight="500" fill="#334155" text-anchor="start">30s timeout!</text>
+  <rect x="268" y="224" width="240" height="118" rx="12" fill="#FFFBEB" stroke="#FCD34D" stroke-width="2"/>
+  <text x="286" y="255" class="sans" font-size="18.5" font-weight="800" fill="#92400E" text-anchor="start">Proxy Queue: 45s</text>
+  <text x="286" y="282" class="sans" font-size="16" font-weight="500" fill="#334155" text-anchor="start">Unmeasured wait</text>
+  <text x="286" y="304" class="sans" font-size="16" font-weight="500" fill="#334155" text-anchor="start">before handler starts</text>
+  <rect x="540" y="224" width="198" height="118" rx="12" fill="#F0FDF4" stroke="#86EFAC" stroke-width="2"/>
+  <text x="558" y="255" class="sans" font-size="18.5" font-weight="800" fill="#166534" text-anchor="start">Handler: 4 ms</text>
+  <text x="558" y="282" class="sans" font-size="16" font-weight="500" fill="#334155" text-anchor="start">Dashboard:</text>
+  <text x="558" y="304" class="sans" font-size="16" font-weight="500" fill="#334155" text-anchor="start">&quot;P99 = 4 ms ✓&quot;</text>
+  <line x1="238" y1="283" x2="264" y2="283" stroke="#DC2626" stroke-width="2.8" marker-end="url(#arr-red)"/>
+  <line x1="510" y1="283" x2="536" y2="283" stroke="#B45309" stroke-width="2.8" marker-end="url(#arr-amber)"/>
+  <text x="80" y="382" class="sans" font-size="17.5" font-weight="500" fill="#991B1B" text-anchor="start">Pair any component metric with an independent end-to-end user outcome</text>
+  <text x="80" y="406" class="sans" font-size="17.1" font-weight="500" fill="#991B1B" text-anchor="start">(including timeouts, abandoned requests, and reward-hacked eval scripts).</text>
+  <rect x="48" y="492" width="726" height="306" rx="16" fill="#FFFFFF" stroke="#D6D3C9" stroke-width="2" filter="url(#shadow)"/>
+  <path d="M50,508 a14,14 0 0 1 14,-14 h694 a14,14 0 0 1 14,14 v38 h-722 z" fill="#F0F9FF"/>
+  <line x1="48" y1="546" x2="774" y2="546" stroke="#7DD3FC" stroke-width="1.5"/>
+  <rect x="72" y="506" width="114" height="28" rx="14.0" fill="#F0F9FF" stroke="#7DD3FC" stroke-width="1.5"/>
+  <text x="129.0" y="525.04" class="sans" font-size="15" font-weight="700" fill="#075985" text-anchor="middle">§9 FALSIFY</text>
+  <text x="198" y="528" class="sans" font-size="24" font-weight="800" fill="#075985" text-anchor="start">Cheapest Disproof (Karl Popper)</text>
+  <rect x="80" y="570" width="314" height="148" rx="12" fill="#F0FDF4" stroke="#86EFAC" stroke-width="2"/>
+  <text x="98" y="601" class="sans" font-size="19.5" font-weight="800" fill="#166534" text-anchor="start">2-Day Falsification Test</text>
+  <text x="98" y="628" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start">Pre-commit rejection rule:</text>
+  <text x="98" y="651" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start">10k writes/s @ P99 &lt; 20 ms</text>
+  <text x="98" y="674" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start">on realistic skewed keys.</text>
+  <line x1="398" y1="644" x2="442" y2="644" stroke="#DC2626" stroke-width="3.2" marker-end="url(#arr-red)"/>
+  <text x="420.0" y="630.0" class="sans" font-size="16" font-weight="700" fill="#DC2626" text-anchor="middle">Blocks</text>
+  <rect x="448" y="570" width="290" height="148" rx="12" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="2"/>
+  <text x="466" y="601" class="sans" font-size="19.3" font-weight="800" fill="#991B1B" text-anchor="start">6-Month Speculative Build</text>
+  <text x="466" y="628" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start">Committed on vendor slides</text>
+  <text x="466" y="651" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start">or a happy-path POC that</text>
+  <text x="466" y="674" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start">could only succeed.</text>
+  <text x="411" y="764" class="sans" font-size="14.2" font-weight="700" fill="#075985" text-anchor="middle">State the observable result that would reverse the decision BEFORE running the benchmark.</text>
+  <rect x="826" y="142" width="726" height="656" rx="16" fill="#FFFFFF" stroke="#D6D3C9" stroke-width="2" filter="url(#shadow)"/>
+  <path d="M828,158 a14,14 0 0 1 14,-14 h694 a14,14 0 0 1 14,14 v38 h-722 z" fill="#F0FDF4"/>
+  <line x1="826" y1="196" x2="1552" y2="196" stroke="#86EFAC" stroke-width="1.5"/>
+  <rect x="850" y="156" width="114" height="28" rx="14.0" fill="#F0FDF4" stroke="#86EFAC" stroke-width="1.5"/>
+  <text x="907.0" y="175.04" class="sans" font-size="15" font-weight="700" fill="#166534" text-anchor="middle">§9 LINEAGE</text>
+  <text x="976" y="178" class="sans" font-size="18.7" font-weight="800" fill="#166534" text-anchor="start">Explain One Row (Observability Lineage — Charity Majors)</text>
+  <rect x="934" y="412" width="510" height="112" rx="12" fill="#1E293B" stroke="#0F172A" stroke-width="2"/>
+  <text x="952" y="443" class="sans" font-size="19" font-weight="800" fill="#F8FAFC" text-anchor="start">Ticket: &quot;Why did Invoice #88412 bill $142.10?&quot;</text>
+  <text x="952" y="470" class="sans" font-size="17" font-weight="500" fill="#E2E8F0" text-anchor="start">CPU &amp; P99 averages cannot explain one specific row.</text>
+  <rect x="862" y="224" width="308" height="134" rx="12" fill="#F0F9FF" stroke="#7DD3FC" stroke-width="2"/>
+  <text x="880" y="255" class="sans" font-size="18.5" font-weight="800" fill="#075985" text-anchor="start">1. Input Event ID</text>
+  <text x="880" y="282" class="sans" font-size="16" font-weight="500" fill="#334155" text-anchor="start">input_event_id = evt_991a</text>
+  <text x="880" y="304" class="sans" font-size="16" font-weight="500" fill="#334155" text-anchor="start">Exact upstream payload ref</text>
+  <text x="880" y="326" class="sans" font-size="16" font-weight="500" fill="#334155" text-anchor="start">(with PII redaction bounds)</text>
+  <rect x="1208" y="224" width="308" height="134" rx="12" fill="#F0F9FF" stroke="#7DD3FC" stroke-width="2"/>
+  <text x="1226" y="255" class="sans" font-size="18.5" font-weight="800" fill="#075985" text-anchor="start">2. Immutable Code SHA</text>
+  <text x="1226" y="282" class="sans" font-size="16" font-weight="500" fill="#334155" text-anchor="start">code_sha = fc0b218</text>
+  <text x="1226" y="304" class="sans" font-size="16" font-weight="500" fill="#334155" text-anchor="start">Exact binary / git commit</text>
+  <text x="1226" y="326" class="sans" font-size="16" font-weight="500" fill="#334155" text-anchor="start">that computed the row</text>
+  <rect x="862" y="584" width="308" height="148" rx="12" fill="#F0F9FF" stroke="#7DD3FC" stroke-width="2"/>
+  <text x="880" y="615" class="sans" font-size="18.5" font-weight="800" fill="#075985" text-anchor="start">3. Schema &amp; Rule Version</text>
+  <text x="880" y="642" class="sans" font-size="16" font-weight="500" fill="#334155" text-anchor="start">pricing_rule_ver = v14</text>
+  <text x="880" y="664" class="sans" font-size="16" font-weight="500" fill="#334155" text-anchor="start">Active policy / tax table</text>
+  <text x="880" y="686" class="sans" font-size="16" font-weight="500" fill="#334155" text-anchor="start">at calculation timestamp</text>
+  <rect x="1208" y="584" width="308" height="148" rx="12" fill="#F0F9FF" stroke="#7DD3FC" stroke-width="2"/>
+  <text x="1226" y="615" class="sans" font-size="18.5" font-weight="800" fill="#075985" text-anchor="start">4. Feature / Model Snapshot</text>
+  <text x="1226" y="642" class="sans" font-size="16" font-weight="500" fill="#334155" text-anchor="start">snapshot_id = snap_2026_12</text>
+  <text x="1226" y="664" class="sans" font-size="16" font-weight="500" fill="#334155" text-anchor="start">Exact joined state or model</text>
+  <text x="1226" y="686" class="sans" font-size="16" font-weight="500" fill="#334155" text-anchor="start">weights used for decision</text>
+  <line x1="1060" y1="412" x2="1016" y2="362" stroke="#0369A1" stroke-width="2.8" marker-end="url(#arr-blue)"/>
+  <line x1="1318" y1="412" x2="1362" y2="362" stroke="#0369A1" stroke-width="2.8" marker-end="url(#arr-blue)"/>
+  <line x1="1060" y1="524" x2="1016" y2="580" stroke="#0369A1" stroke-width="2.8" marker-end="url(#arr-blue)"/>
+  <line x1="1318" y1="524" x2="1362" y2="580" stroke="#0369A1" stroke-width="2.8" marker-end="url(#arr-blue)"/>
+  <text x="1189" y="770" class="sans" font-size="14.3" font-weight="800" fill="#166534" text-anchor="middle">Goal: Reconstruct any authorized output row within SLA without shipping new debug code.</text>
+  <rect x="48" y="822" width="1504" height="50" rx="10" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.8"/>
+  <text x="800" y="854" class="sans" font-size="19" font-weight="700" fill="#0F172A" text-anchor="middle">Start timers before queues, run falsification tests first, and stamp output lineage at write time</text>
+</svg>

@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" role="img" aria-label="Gate 1: Accidental Complexity vs. Essential Design">
+  <defs>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Helvetica, Arial, sans-serif; }
+      .mono { font-family: "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace; }
+    </style>
+    <filter id="shadow" x="-4%" y="-4%" width="108%" height="110%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#334155"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#15803D"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#0369A1"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#B45309"/>
+    </marker>
+  </defs>
+  <rect x="2" y="2" width="1596" height="896" rx="18" fill="#F8F7F2" stroke="#E2E0D8" stroke-width="2"/>
+  <text x="800" y="62" class="sans" font-size="40" font-weight="800" fill="#0F172A" text-anchor="middle" letter-spacing="-0.02em">Gate 1: Accidental Complexity vs. Essential Design</text>
+  <text x="800" y="98" class="sans" font-size="21" font-weight="500" fill="#64748B" text-anchor="middle">Remove the root cause of corruption instead of building subsystems to clean up after it</text>
+  <line x1="48" y1="118" x2="1552" y2="118" stroke="#E2E0D8" stroke-width="2"/>
+  <rect x="48" y="142" width="1504" height="314" rx="16" fill="#FFFFFF" stroke="#D6D3C9" stroke-width="2" filter="url(#shadow)"/>
+  <path d="M50,158 a14,14 0 0 1 14,-14 h1472 a14,14 0 0 1 14,14 v38 h-1500 z" fill="#FEF2F2"/>
+  <line x1="48" y1="196" x2="1552" y2="196" stroke="#FCA5A5" stroke-width="1.5"/>
+  <rect x="72" y="156" width="114" height="28" rx="14.0" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.5"/>
+  <text x="129.0" y="175.04" class="sans" font-size="15" font-weight="700" fill="#991B1B" text-anchor="middle">ACCIDENTAL</text>
+  <text x="198" y="178" class="sans" font-size="24" font-weight="800" fill="#991B1B" text-anchor="start">BEFORE: Patch-on-Patch Architecture &amp; Defensive Ceremony (P1 Defect)</text>
+  <rect x="82" y="232" width="250" height="134" rx="12" fill="#FFFFFF" stroke="#D6D3C9" stroke-width="2"/>
+  <text x="100" y="263" class="sans" font-size="17.7" font-weight="800" fill="#0F172A" text-anchor="start">Mutable In-Place Writer</text>
+  <text x="100" y="290" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start">Overwrites live keys</text>
+  <text x="100" y="313" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start">directly in KV store</text>
+  <rect x="382" y="232" width="240" height="134" rx="12" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="2"/>
+  <text x="400" y="263" class="sans" font-size="19.5" font-weight="800" fill="#991B1B" text-anchor="start">Mid-Job Crash</text>
+  <text x="400" y="290" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start">Leaves orphaned</text>
+  <text x="400" y="313" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start">&quot;ghost keys&quot; behind</text>
+  <rect x="672" y="232" width="270" height="134" rx="12" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="2"/>
+  <text x="690" y="263" class="sans" font-size="19.5" font-weight="800" fill="#991B1B" text-anchor="start">1,862-LOC Reconciler</text>
+  <text x="690" y="290" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start">Nightly Spark diff job</text>
+  <text x="690" y="313" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start">built to scrub ghosts</text>
+  <rect x="992" y="232" width="240" height="134" rx="12" fill="#FFFBEB" stroke="#FCD34D" stroke-width="2"/>
+  <text x="1010" y="263" class="sans" font-size="19.5" font-weight="800" fill="#92400E" text-anchor="start">800 GB Full Dump</text>
+  <text x="1010" y="290" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start">Copies 100% of rows</text>
+  <text x="1010" y="313" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start">across 4 regions</text>
+  <rect x="1258" y="220" width="264" height="158" rx="12" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="2"/>
+  <text x="1276" y="251" class="sans" font-size="19.5" font-weight="800" fill="#991B1B" text-anchor="start">GeneratedFeeEngine</text>
+  <text x="1276" y="278" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start">2 classes + dead knobs</text>
+  <text x="1276" y="301" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start">except Exception:</text>
+  <text x="1276" y="324" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start">  return 0  # Waiver!</text>
+  <line x1="332" y1="299" x2="378" y2="299" stroke="#DC2626" stroke-width="3" marker-end="url(#arr-red)"/>
+  <line x1="622" y1="299" x2="668" y2="299" stroke="#DC2626" stroke-width="3" marker-end="url(#arr-red)"/>
+  <line x1="942" y1="299" x2="988" y2="299" stroke="#B45309" stroke-width="3" marker-end="url(#arr-amber)"/>
+  <text x="650" y="424" class="sans" font-size="19" font-weight="700" fill="#991B1B" text-anchor="middle">Lens probe: Which subsystem disappears completely if we change our earlier mutable-write choice?</text>
+  <rect x="48" y="484" width="1504" height="314" rx="16" fill="#FFFFFF" stroke="#D6D3C9" stroke-width="2" filter="url(#shadow)"/>
+  <path d="M50,500 a14,14 0 0 1 14,-14 h1472 a14,14 0 0 1 14,14 v38 h-1500 z" fill="#F0FDF4"/>
+  <line x1="48" y1="538" x2="1552" y2="538" stroke="#86EFAC" stroke-width="1.5"/>
+  <rect x="72" y="498" width="105" height="28" rx="14.0" fill="#F0FDF4" stroke="#86EFAC" stroke-width="1.5"/>
+  <text x="124.5" y="517.04" class="sans" font-size="15" font-weight="700" fill="#166534" text-anchor="middle">ESSENTIAL</text>
+  <text x="189" y="520" class="sans" font-size="24" font-weight="800" fill="#166534" text-anchor="start">AFTER: Structural Invariant &amp; Direct Functional Core</text>
+  <rect x="82" y="572" width="310" height="140" rx="12" fill="#F0FDF4" stroke="#86EFAC" stroke-width="2"/>
+  <text x="100" y="603" class="sans" font-size="20" font-weight="800" fill="#166534" text-anchor="start">1. Parse Once at Entry</text>
+  <text x="100" y="630" class="sans" font-size="17.5" font-weight="500" fill="#334155" text-anchor="start">Reject non-int / negative</text>
+  <text x="100" y="654" class="sans" font-size="17.5" font-weight="500" fill="#334155" text-anchor="start">inputs closed at boundary;</text>
+  <text x="100" y="678" class="sans" font-size="17.5" font-weight="500" fill="#334155" text-anchor="start">no silent return 0 fallback</text>
+  <rect x="446" y="572" width="330" height="140" rx="12" fill="#F0FDF4" stroke="#86EFAC" stroke-width="2"/>
+  <text x="464" y="603" class="sans" font-size="20" font-weight="800" fill="#166534" text-anchor="start">2. Direct Pure Core</text>
+  <text x="464" y="630" class="sans" font-size="17.5" font-weight="500" fill="#334155" text-anchor="start">4-line fee_cents(cents)</text>
+  <text x="464" y="654" class="sans" font-size="17.5" font-weight="500" fill="#334155" text-anchor="start">Plain values in, plain out;</text>
+  <text x="464" y="678" class="sans" font-size="17.5" font-weight="500" fill="#334155" text-anchor="start">zero single-caller classes</text>
+  <rect x="830" y="572" width="340" height="140" rx="12" fill="#F0FDF4" stroke="#86EFAC" stroke-width="2"/>
+  <text x="848" y="603" class="sans" font-size="20" font-weight="800" fill="#166534" text-anchor="start">3. Immutable Batch Swap</text>
+  <text x="848" y="630" class="sans" font-size="17.5" font-weight="500" fill="#334155" text-anchor="start">Write staging prefix v=42/;</text>
+  <text x="848" y="654" class="sans" font-size="17.5" font-weight="500" fill="#334155" text-anchor="start">advance 1 atomic pointer</text>
+  <text x="848" y="678" class="sans" font-size="17.5" font-weight="500" fill="#334155" text-anchor="start">after shard checksums pass</text>
+  <rect x="1214" y="572" width="308" height="140" rx="12" fill="#F0F9FF" stroke="#7DD3FC" stroke-width="2"/>
+  <text x="1232" y="603" class="sans" font-size="20" font-weight="800" fill="#075985" text-anchor="start">0-Line Reconciler</text>
+  <text x="1232" y="630" class="sans" font-size="17.5" font-weight="500" fill="#334155" text-anchor="start">Ghost keys impossible</text>
+  <text x="1232" y="654" class="sans" font-size="17.5" font-weight="500" fill="#334155" text-anchor="start">by construction; replicate</text>
+  <text x="1232" y="678" class="sans" font-size="17.5" font-weight="500" fill="#334155" text-anchor="start">only 2% changed delta</text>
+  <line x1="392" y1="642" x2="442" y2="642" stroke="#15803D" stroke-width="3.2" marker-end="url(#arr-green)"/>
+  <line x1="776" y1="642" x2="826" y2="642" stroke="#15803D" stroke-width="3.2" marker-end="url(#arr-green)"/>
+  <line x1="1170" y1="642" x2="1210" y2="642" stroke="#0369A1" stroke-width="3.2" marker-end="url(#arr-blue)"/>
+  <rect x="48" y="822" width="1504" height="50" rx="10" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.8"/>
+  <text x="800" y="854" class="sans" font-size="19" font-weight="700" fill="#0F172A" text-anchor="middle">Decision rule: Unjustified wrappers &amp; workarounds are P1 defects (P0 once frozen into public APIs or schemas)</text>
+</svg>

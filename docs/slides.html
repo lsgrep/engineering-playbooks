@@ -469,7 +469,7 @@
         <span class="s-num"></span>
       </div>
       <div class="split-vis">
-        <div class="fig-box"><img src="images/02-checklist-vs-lens.jpg" alt="Surface Checklist Review vs First-Principles Lens Review"></div>
+        <div class="fig-box"><img src="images/02-checklist-vs-lens.svg" alt="Surface Checklist Review vs First-Principles Lens Review"></div>
         <div class="stack">
           <div class="card card-red">
             <h3>The Checklist Trap</h3>
@@ -531,7 +531,7 @@
         <span class="s-num"></span>
       </div>
       <div class="split-vis">
-        <div class="fig-box"><img src="images/01-triage-gates.jpg" alt="The 4 Triage Gates of Engineering Review"></div>
+        <div class="fig-box"><img src="images/01-triage-gates.svg" alt="The 4 Triage Gates of Engineering Review"></div>
         <div class="stack">
           <div class="card card-red">
             <h3>Gate 1 · Premise &amp; Compactness (P0–P1)</h3>
@@ -560,7 +560,7 @@
         <span class="s-num"></span>
       </div>
       <div class="split-vis">
-        <div class="fig-box"><img src="images/03-accidental-complexity.jpg" alt="Accidental Complexity vs Essential Design"></div>
+        <div class="fig-box"><img src="images/03-accidental-complexity.svg" alt="Accidental Complexity vs Essential Design"></div>
         <div class="stack">
           <div class="card card-red">
             <h3>The Patch-on-Patch Proposal</h3>
@@ -585,7 +585,7 @@
         <span class="s-num"></span>
       </div>
       <div class="split-vis">
-        <div class="fig-box"><img src="images/09-scale-coupling-chesterton.jpg" alt="Scale Extremes, Coupling and Chesterton's Fence"></div>
+        <div class="fig-box"><img src="images/09-scale-coupling-chesterton.svg" alt="Scale Extremes, Coupling and Chesterton's Fence"></div>
         <div class="stack">
           <div class="card">
             <h3>0.1× Shrink &amp; Requirement Provenance</h3>
@@ -655,7 +655,7 @@
     </section>
 
     <!-- SLIDE 8: §2 SIMPLICITY PART 2 (CODE DUEL: UNBRAIDING) -->
-    <section class="slide" data-title="§2 Simplicity — Unbraiding Units, Clocks & Lifecycles" data-notes="Count the 5 bugs packed into 8 'easy' lines on the left: dishonest get_* name, mutating caller dict via .pop(), unitless timeout (Mars Climate Orbiter!), local datetime.now(), and leaked semaphore on CancelledError.">
+    <section class="slide" data-title="§2 Simplicity — Unbraiding Units, Clocks & Lifecycles" data-notes="Count the 5 bugs packed into 11 'easy' lines on the left: dishonest get_* name, mutating caller list via .sort(), unitless quota (Mars Climate Orbiter!), local datetime.now(), and leaked file handle on early raise.">
       <div class="s-head">
         <div><span class="eyebrow eb-red">§2 Simplicity (2/3)</span><h2>Simple vs. Easy, Honest Units &amp; Resource Lifecycles</h2></div>
         <span class="s-num"></span>
@@ -663,39 +663,42 @@
       <div class="split-equal">
         <div class="card card-red" style="gap:16px;">
           <div>
-            <h3>Before: 5 Bugs Braided Into One "Easy" Handler</h3>
-            <p style="font-size:17px;">Requires DB, async loop &amp; frozen system clock just to test 1 validation rule.</p>
+            <h3>Before: 5 Bugs Braided Into One "Easy" Helper</h3>
+            <p style="font-size:17px;">Requires temp files &amp; frozen system clock just to test 1 quota rule.</p>
           </div>
-<pre><code><span class="c-bad">async def get_export_plan(payload: dict):</span>
-    <span class="c-kw">await</span> export_sem.acquire()
-    <span class="c-bad">tier = payload.pop("tier", "free")</span>   <span class="c-dim"># 1. Mutates caller!</span>
-    <span class="c-bad">timeout = payload.get("timeout", 30)</span> <span class="c-dim"># 2. Seconds or ms?!</span>
-    <span class="c-bad">now = datetime.now()</span>                 <span class="c-dim"># 3. Local TZ / DST bug!</span>
+<pre><code><span class="c-bad">def get_upload_batch(sizes: list[int], cfg: dict, path: Path):</span>
+    spool = path.open(<span class="c-bad">"wb"</span>)
+    <span class="c-bad">sizes.sort()</span>                   <span class="c-dim"># 1. Mutates caller's list!</span>
+    <span class="c-bad">quota = cfg.get("quota", 64)</span>   <span class="c-dim"># 2. Bytes, KiB, or MiB?!</span>
+    <span class="c-bad">now = datetime.now()</span>           <span class="c-dim"># 3. Local TZ / DST bug!</span>
 
-    <span class="c-dim"># 4. CancelledError or DB error leaks export_sem forever!</span>
-    rows = <span class="c-kw">await</span> db.fetch_plan(tier, timeout, now)
-    export_sem.release()
-    <span class="c-kw">return</span> rows</code></pre>
+    <span class="c-kw">if</span> sum(sizes) &gt; quota:         <span class="c-dim"># 4. Early raise leaks spool!</span>
+        <span class="c-kw">raise</span> ValueError(<span class="c-bad">"over quota"</span>)
+    spool.write(f<span class="c-bad">"{now}:{sizes}\n"</span>.encode())
+    spool.close()
+    <span class="c-kw">return</span> sizes</code></pre>
           <p style="font-size:16.5px;">NASA lost the <a href="https://llis.nasa.gov/llis_lib/pdf/1009464main1_0641-mr.pdf" target="_blank">1999 Mars Climate Orbiter</a> to unitless <code>lbf·s</code> vs <code>N·s</code>.</p>
         </div>
         <div class="card card-green" style="gap:16px;">
           <div>
             <h3>After: Pure Functional Core + Scoped Shell</h3>
-            <p style="font-size:17px;">Plain data in/out for rules; lexical <code>async with</code> guarantees release.</p>
+            <p style="font-size:17px;">Plain data in/out for rules; lexical <code>with</code> guarantees handle close.</p>
           </div>
-<pre><code><span class="c-ok">def build_query(tier: str, timeout_s: int, now_utc: datetime):</span>
-    <span class="c-kw">if not</span> 1 &lt;= timeout_s &lt;= 60:
-        <span class="c-kw">raise</span> ValueError(<span class="c-ok">"timeout must be 1..60 seconds"</span>)
-    deadline = now_utc + timedelta(seconds=timeout_s)
-    <span class="c-kw">return</span> PlanQuery(tier=tier, deadline_utc=deadline)
+<pre><code><span class="c-ok">def plan_batch(sizes_b, quota_mib: int, now_utc: datetime):</span>
+    <span class="c-kw">if</span> type(quota_mib) <span class="c-kw">is not</span> int <span class="c-kw">or not</span> 1 &lt;= quota_mib &lt;= 512:
+        <span class="c-kw">raise</span> ValueError(<span class="c-ok">"quota_mib must be 1..512 MiB"</span>)
+    ordered = tuple(sorted(sizes_b))
+    <span class="c-kw">if</span> sum(ordered) &gt; quota_mib * 1024 * 1024:
+        <span class="c-kw">raise</span> ValueError(<span class="c-ok">"batch exceeds quota"</span>)
+    <span class="c-kw">return</span> BatchPlan(ordered, now_utc + timedelta(hours=1))
 
-<span class="c-ok">async def fetch_export_plan(payload: Mapping, now_utc: datetime):</span>
-    <span class="c-dim"># Callers send "timeout" in seconds: keep the wire key</span>
-    q = build_query(payload.get(<span class="c-ok">"tier"</span>, <span class="c-ok">"free"</span>),
-                    payload.get(<span class="c-ok">"timeout"</span>, 30), now_utc)
-    <span class="c-ok">async with export_sem:</span>  <span class="c-dim"># Safe on return, raise &amp; cancel</span>
-        <span class="c-kw">return await</span> db.execute(q)</code></pre>
-          <p style="font-size:16.5px;"><strong>Probe:</strong> Test <code>build_query</code> with plain values—zero mocks, DB or clock patches!</p>
+<span class="c-ok">def write_batch(sizes_b, cfg: Mapping, path: Path, now_utc):</span>
+    <span class="c-dim"># Callers send "quota" in MiB: keep the wire key</span>
+    plan = plan_batch(sizes_b, cfg.get(<span class="c-ok">"quota"</span>, 64), now_utc)
+    <span class="c-ok">with path.open("wb") as f:</span>  <span class="c-dim"># Safe on return or raise</span>
+        f.write(plan.serialize())
+    <span class="c-kw">return</span> plan</code></pre>
+          <p style="font-size:16.5px;"><strong>Probe:</strong> Test <code>plan_batch</code> with plain values—zero files, mocks or clock patches!</p>
         </div>
       </div>
     </section>
@@ -707,7 +710,7 @@
         <span class="s-num"></span>
       </div>
       <div class="split-vis">
-        <div class="fig-box"><img src="images/10-deep-modules-and-data.jpg" alt="Deep Modules and Could This Be Data"></div>
+        <div class="fig-box"><img src="images/10-deep-modules-and-data.svg" alt="Deep Modules and Could This Be Data"></div>
         <div class="stack">
           <div class="card">
             <h3>Deep Modules Beat Flag-Ridden Wrappers</h3>
@@ -732,7 +735,7 @@
         <span class="s-num"></span>
       </div>
       <div class="split-vis">
-        <div class="fig-box"><img src="images/04-interleaving-race.jpg" alt="Interleavings Stale Cache Sequence"></div>
+        <div class="fig-box"><img src="images/04-interleaving-race.svg" alt="Interleavings Stale Cache Sequence"></div>
         <div class="stack">
           <div class="card card-red">
             <h3>The Check-Then-Act Window</h3>
@@ -757,7 +760,7 @@
         <span class="s-num"></span>
       </div>
       <div class="split-vis">
-        <div class="fig-box"><img src="images/11-pre-mortem-e2e-monotonicity.jpg" alt="Pre-Mortem, End-to-End and Monotonicity"></div>
+        <div class="fig-box"><img src="images/11-pre-mortem-e2e-monotonicity.svg" alt="Pre-Mortem, End-to-End and Monotonicity"></div>
         <div class="stack">
           <div class="card card-red">
             <h3>Jepsen Pre-Mortem &amp; End-to-End</h3>
@@ -783,7 +786,7 @@
         <span class="s-num"></span>
       </div>
       <div class="split-vis">
-        <div class="fig-box"><img src="images/05-performance-and-knee.jpg" alt="Work Amplification and Utilization Knee"></div>
+        <div class="fig-box"><img src="images/05-performance-and-knee.svg" alt="Work Amplification and Utilization Knee"></div>
         <div class="stack">
           <div class="card card-blue">
             <h3>Little's Law (<code>L = λW</code>)</h3>
@@ -805,7 +808,7 @@
         <span class="s-num"></span>
       </div>
       <div class="split-vis">
-        <div class="fig-box"><img src="images/12-critical-path-and-coldstart.jpg" alt="Critical Path, Skew and Cold Start Overhead"></div>
+        <div class="fig-box"><img src="images/12-critical-path-and-coldstart.svg" alt="Critical Path, Skew and Cold Start Overhead"></div>
         <div class="stack">
           <div class="card">
             <h3>Critical Path &amp; Hot-Key Skew</h3>
@@ -830,7 +833,7 @@
         <span class="s-num"></span>
       </div>
       <div class="split-vis">
-        <div class="fig-box"><img src="images/13-day2-ops-and-blast-radius.jpg" alt="Day-2 Operations, Innovation Tokens and Blast Radius"></div>
+        <div class="fig-box"><img src="images/13-day2-ops-and-blast-radius.svg" alt="Day-2 Operations, Innovation Tokens and Blast Radius"></div>
         <div class="stack">
           <div class="card card-amber">
             <h3>Carrying Cost &amp; ~3 Innovation Tokens</h3>
@@ -855,7 +858,7 @@
         <span class="s-num"></span>
       </div>
       <div class="split-vis">
-        <div class="fig-box"><img src="images/06-metastable-retry-storm.jpg" alt="Metastable Failure and Stacked Retries"></div>
+        <div class="fig-box"><img src="images/06-metastable-retry-storm.svg" alt="Metastable Failure and Stacked Retries"></div>
         <div class="stack">
           <div class="card card-red">
             <h3>Why Outages Outlive Their Trigger</h3>
@@ -880,7 +883,7 @@
         <span class="s-num"></span>
       </div>
       <div class="split-vis">
-        <div class="fig-box"><img src="images/14-static-stability-ruin-restore.jpg" alt="Static Stability and Ruin and Restore"></div>
+        <div class="fig-box"><img src="images/14-static-stability-ruin-restore.svg" alt="Static Stability and Ruin and Restore"></div>
         <div class="stack">
           <div class="card card-green">
             <h3>Static Stability</h3>
@@ -901,7 +904,7 @@
         <span class="s-num"></span>
       </div>
       <div class="split-vis">
-        <div class="fig-box"><img src="images/07-evolution-and-security.jpg" alt="Mixed-Version Window and Confused Deputy"></div>
+        <div class="fig-box"><img src="images/07-evolution-and-security.svg" alt="Mixed-Version Window and Confused Deputy"></div>
         <div class="stack">
           <div class="card card-red">
             <h3>The "Clean" Migration That Deletes Drafts</h3>
@@ -925,7 +928,7 @@
         <span class="s-num"></span>
       </div>
       <div class="split-vis">
-        <div class="fig-box"><img src="images/15-data-deploy-hyrums-law.jpg" alt="Data Is a Deploy and Hyrum's Law"></div>
+        <div class="fig-box"><img src="images/15-data-deploy-hyrums-law.svg" alt="Data Is a Deploy and Hyrum's Law"></div>
         <div class="stack">
           <div class="card card-red">
             <h3>Data Is a Deploy (2024–2025 Global Pattern)</h3>
@@ -946,7 +949,7 @@
         <span class="s-num"></span>
       </div>
       <div class="split-vis">
-        <div class="fig-box"><img src="images/16-supply-chain-toxic-data.jpg" alt="Transitive Trust, Stolen Keys and Toxic Data"></div>
+        <div class="fig-box"><img src="images/16-supply-chain-toxic-data.svg" alt="Transitive Trust, Stolen Keys and Toxic Data"></div>
         <div class="stack">
           <div class="card card-red">
             <h3>Transitive Trust &amp; Stolen Keys</h3>
@@ -970,7 +973,7 @@
         <span class="s-num"></span>
       </div>
       <div class="split-vis">
-        <div class="fig-box"><img src="images/17-goodhart-disproof-lineage.jpg" alt="Goodhart's Law, Cheapest Disproof and Explain One Row"></div>
+        <div class="fig-box"><img src="images/17-goodhart-disproof-lineage.svg" alt="Goodhart's Law, Cheapest Disproof and Explain One Row"></div>
         <div class="stack">
           <div class="card card-red">
             <h3>Near-Miss Pass &amp; Goodhart's Law</h3>
@@ -994,7 +997,7 @@
         <span class="s-num"></span>
       </div>
       <div class="split-vis">
-        <div class="fig-box"><img src="images/08-verification-and-agents.jpg" alt="Verification Blind Spots and AI Agent Guardrails"></div>
+        <div class="fig-box"><img src="images/08-verification-and-agents.svg" alt="Verification Blind Spots and AI Agent Guardrails"></div>
         <div class="stack">
           <div class="card card-green">
             <h3>Could This Be Code?</h3>
@@ -1058,7 +1061,7 @@
         <span class="s-num"></span>
       </div>
       <div class="split-vis">
-        <div class="fig-box"><img src="images/18-ai-economics-competing-lenses.jpg" alt="AI Context Economics and Competing Review Lenses"></div>
+        <div class="fig-box"><img src="images/18-ai-economics-competing-lenses.svg" alt="AI Context Economics and Competing Review Lenses"></div>
         <div class="stack">
           <div class="card">
             <h3>Context Economics &amp; Scaffold Half-Life</h3>

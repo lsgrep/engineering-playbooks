@@ -33,7 +33,7 @@ Keep the three splits separate. All cases are public and synthetic. They can exp
 
 ## 2. Collect reviews
 
-For each directory under `$trial/inputs/`, give a fresh reviewer **only that directory** in an isolated workspace and use `prompt.md` as the request. Disable network access, installed review skills and prior conversation history. Keep the model version, tool access, time and token limits identical. Record those settings and the candidate revision with the trial.
+For each directory under `$trial/inputs/`, give a fresh reviewer **only that directory** in an isolated workspace and use `prompt.md` as the request. Disable network access, installed review skills and prior conversation history. Keep the model version, tool access, time and token limits identical. `trial.json` records the split and Git revisions; record the runtime settings alongside it.
 
 Save each response in `$trial/grading/reviews/<ID>.md`, using the packet ID such as `r001`. Remove explicit variant labels and model metadata. Preserve the substance of the response. Optionally fill in `tokens` (total input and output), `seconds` (wall time) and `calls` (tool calls) in the private `manifest.json`. Include the cost of reading the skill. Leave missing usage as `null`.
 

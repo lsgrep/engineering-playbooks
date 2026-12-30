@@ -2,7 +2,7 @@
 
 A migration starts successfully on an empty database. Does it still start on a customer's oldest supported database, and can they read yesterday's work? Start with the promise that matters to the user. Pick a lens that could expose a violation and one that could explain why the current design is correct.
 
-[Illustrated guide](../docs/visual-guide.md) · [Review modes](#review-modes) · [Evidence and severity](#evidence-and-severity) · [Triage priority](#triage-priority) · [Pick by symptom](#pick-by-symptom) · [Tradeoffs](#11-when-lenses-disagree) · [Worked example](#12-worked-example) · [Prompts](#13-ready-to-use-prompt-recipes)
+[Review modes](#review-modes) · [Evidence and severity](#evidence-and-severity) · [Triage priority](#triage-priority) · [Pick by symptom](#pick-by-symptom) · [Tradeoffs](#11-when-lenses-disagree) · [Worked example](#12-worked-example) · [Prompts](#13-ready-to-use-prompt-recipes)
 
 ## How to Use It
 
@@ -52,7 +52,7 @@ Check gates in order. Never spend review budget tuning retries, concurrency or c
 | 1 · Compactness & Premise | P0–P1 | **Should this exist, and is it as compact as the contract allows?** Proportional Weight · Inversion / Delete-First · Simple vs. Easy · Essential vs. Accidental Complexity · Requirement Provenance · Gall's Law · Could This Be Data? · Could This Be Code? · Deep Modules vs. Shallow Wrappers · Local Reasoning · Change Coupling · Scaffold Half-Life · Context Economics · One-Way vs. Two-Way Doors |
 | 2 · Irreversible Harm & Trust | P0–P1 | **Can it lose data, leak authority or poison rollout?** Ruin & Restore · Confused Deputy · Lethal Trifecta · Transitive Trust · Stolen Key Drill · Toxic Data · Mixed-Version Window · Hyrum's Law · Data Is a Deploy · Adversarial Pre-Mortem · Interleavings |
 | 3 · Contracts, Lifecycles & Verification | P1–P2 | **Does compact code hold under faults, cancellation and replay?** Resource Lifecycle & Cancellation · Honest Names & Units · Parse, Don't Validate & Error Semantics · Hidden Mutation, Time & Order Coupling · Behavioral Substitutability · Make Illegal States Unrepresentable · Chesterton's Fence · Idempotency · Single Source of Truth · End-to-End Argument · Metastable Failure · Backpressure · Static Stability · Near-Miss Pass · Gray Failure · Goodhart's Law · Explain One Row · Cheapest Disproof · Independent Judge · Compounding Error · Ironies of Automation |
-| 4 · Runtime Throughput, Scale & Ops | P2–P3 *(P1 at scale knees)* | **Once compact and correct, where do resources saturate or bills climb?** Scale Stress Test · Data Gravity · Critical Path · Little's Law · Utilization Knee · USE Method · Tail Latency & Skew · Work Amplification · Mechanical Sympathy · Cold-Start Overhead · Unit Economics · Carrying Cost · Day-2 Operability · Blast Radius |
+| 4 · Runtime Throughput, Scale & Ops | P2–P3 *(P1 at scale knees)* | **Once compact and correct, where do resources saturate or bills climb?** Scale Stress Test · Data Gravity · Critical Path · Little's Law · Utilization Knee · USE Method · Tail Latency & Skew · Work Amplification · Mechanical Sympathy · Cold-Start & Control-Plane Overhead · Unit Economics · Carrying Cost · Day-2 / On-Call Operability · Blast Radius |
 
 ### Pick by symptom
 
@@ -69,7 +69,7 @@ Check gates in order. Never spend review budget tuning retries, concurrency or c
 | One small fault took everything down | Blast Radius (§5), Data Is a Deploy (§7), Metastable Failure (§6) |
 | Recovery took longer than the fault | Metastable Failure (§6), Static Stability (§6), Ruin & Restore (§6) |
 | Every change touches five repos | Change Coupling (§1), Single Source of Truth (§3), Data Gravity (§1) |
-| Nobody dares to touch it | Chesterton's Fence (§1), 3 AM Incident Test (§5), Local Reasoning (§2) |
+| Nobody dares to touch it | Chesterton's Fence (§1), Day-2 / On-Call Operability (§5), Local Reasoning (§2) |
 | A change ships 500 lines for a 40-line job | Proportional Weight (§2), Delete-First (§1), Simple vs. Easy (§2) |
 | A small change feels tangled or magical | Simple vs. Easy (§2), Local Reasoning (§2), Deep Modules vs. Shallow Wrappers (§2) |
 | A caller misread a field, unit, or error | Honest Names & Units (§2), Parse, Don't Validate & Error Semantics (§2), Behavioral Substitutability (§2) |

@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" role="img" aria-label="Safe Evolution &amp; Security Authority Boundaries">
+  <defs>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Helvetica, Arial, sans-serif; }
+      .mono { font-family: "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace; }
+    </style>
+    <filter id="shadow" x="-4%" y="-4%" width="108%" height="110%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#334155"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#15803D"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#0369A1"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#B45309"/>
+    </marker>
+  </defs>
+  <rect x="2" y="2" width="1596" height="896" rx="18" fill="#F8F7F2" stroke="#E2E0D8" stroke-width="2"/>
+  <text x="800" y="62" class="sans" font-size="40" font-weight="800" fill="#0F172A" text-anchor="middle" letter-spacing="-0.02em">Safe Evolution &amp; Security Authority Boundaries</text>
+  <text x="800" y="98" class="sans" font-size="21" font-weight="500" fill="#64748B" text-anchor="middle">Protect every reachable reader/writer pair during rollout, and scope service authority to the caller</text>
+  <line x1="48" y1="118" x2="1552" y2="118" stroke="#E2E0D8" stroke-width="2"/>
+  <rect x="48" y="142" width="726" height="656" rx="16" fill="#FFFFFF" stroke="#D6D3C9" stroke-width="2" filter="url(#shadow)"/>
+  <path d="M50,158 a14,14 0 0 1 14,-14 h694 a14,14 0 0 1 14,14 v38 h-722 z" fill="#FFFBEB"/>
+  <line x1="48" y1="196" x2="774" y2="196" stroke="#FCD34D" stroke-width="1.5"/>
+  <rect x="72" y="156" width="132" height="28" rx="14.0" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.5"/>
+  <text x="138.0" y="175.04" class="sans" font-size="15" font-weight="700" fill="#92400E" text-anchor="middle">§7 EVOLUTION</text>
+  <text x="216" y="178" class="sans" font-size="19.9" font-weight="800" fill="#92400E" text-anchor="start">Mixed-Version Window: Expand -&gt; Migrate -&gt; Contract</text>
+  <rect x="84" y="224" width="654" height="178" rx="12" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="2"/>
+  <text x="102" y="255" class="sans" font-size="20" font-weight="800" fill="#991B1B" text-anchor="start">Broken Single-Deploy Upgrade (P0 Data Loss)</text>
+  <text x="102" y="282" class="sans" font-size="17.0" font-weight="500" fill="#334155" text-anchor="start">• CREATE TABLE submissions; DROP TABLE revisions, approvals, reports;</text>
+  <text x="102" y="306" class="sans" font-size="17.5" font-weight="500" fill="#334155" text-anchor="start">• Passes on an empty CI database!</text>
+  <text x="102" y="330" class="sans" font-size="16.1" font-weight="500" fill="#334155" text-anchor="start">• On real customer data: aborts if foreign keys are ON &amp; approvals exist,</text>
+  <text x="102" y="354" class="sans" font-size="16.5" font-weight="500" fill="#334155" text-anchor="start">  or exits 0 and silently wipes every customer report when FKs are OFF.</text>
+  <rect x="84" y="438" width="202" height="190" rx="12" fill="#F0FDF4" stroke="#86EFAC" stroke-width="2"/>
+  <text x="102" y="469" class="sans" font-size="20" font-weight="800" fill="#166534" text-anchor="start">1. Expand</text>
+  <text x="102" y="496" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start">Add new table/</text>
+  <text x="102" y="519" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start">column; deploy</text>
+  <text x="102" y="542" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start">readers accepting</text>
+  <text x="102" y="565" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start">both v1 and v2.</text>
+  <rect x="310" y="438" width="202" height="190" rx="12" fill="#F0FDF4" stroke="#86EFAC" stroke-width="2"/>
+  <text x="328" y="469" class="sans" font-size="20" font-weight="800" fill="#166534" text-anchor="start">2. Migrate</text>
+  <text x="328" y="496" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start">Dual-write &amp;</text>
+  <text x="328" y="519" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start">backfill history;</text>
+  <text x="328" y="542" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start">rollback to v1</text>
+  <text x="328" y="565" class="sans" font-size="16.9" font-weight="500" fill="#334155" text-anchor="start">still works safely!</text>
+  <rect x="536" y="438" width="202" height="190" rx="12" fill="#F0F9FF" stroke="#7DD3FC" stroke-width="2"/>
+  <text x="554" y="469" class="sans" font-size="20" font-weight="800" fill="#075985" text-anchor="start">3. Contract</text>
+  <text x="554" y="496" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start">Drop legacy v1</text>
+  <text x="554" y="519" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start">tables only after</text>
+  <text x="554" y="542" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start">readers &amp; rollback</text>
+  <text x="554" y="565" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start">window close.</text>
+  <line x1="286" y1="533" x2="306" y2="533" stroke="#15803D" stroke-width="3" marker-end="url(#arr-green)"/>
+  <line x1="512" y1="533" x2="532" y2="533" stroke="#0369A1" stroke-width="3" marker-end="url(#arr-blue)"/>
+  <rect x="84" y="654" width="654" height="114" rx="12" fill="#FFFBEB" stroke="#FCD34D" stroke-width="2"/>
+  <text x="102" y="685" class="sans" font-size="19" font-weight="800" fill="#92400E" text-anchor="start">Probe: Oldest Stored Data × Rollback After First New Write</text>
+  <text x="102" y="712" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start">Test all 4 reader/writer pairs: (v1-&gt;v1, v1-&gt;v2, v2-&gt;v2, v2-&gt;v1).</text>
+  <text x="102" y="735" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start">Knight Capital lost $460M in 45m across 1 un-upgraded server.</text>
+  <rect x="826" y="142" width="726" height="656" rx="16" fill="#FFFFFF" stroke="#D6D3C9" stroke-width="2" filter="url(#shadow)"/>
+  <path d="M828,158 a14,14 0 0 1 14,-14 h694 a14,14 0 0 1 14,14 v38 h-722 z" fill="#FEF2F2"/>
+  <line x1="826" y1="196" x2="1552" y2="196" stroke="#FCA5A5" stroke-width="1.5"/>
+  <rect x="850" y="156" width="123" height="28" rx="14.0" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.5"/>
+  <text x="911.5" y="175.04" class="sans" font-size="15" font-weight="700" fill="#991B1B" text-anchor="middle">§8 SECURITY</text>
+  <text x="985" y="178" class="sans" font-size="22.9" font-weight="800" fill="#991B1B" text-anchor="start">Confused Deputy: Caller vs. Service Authority</text>
+  <rect x="862" y="236" width="190" height="126" rx="12" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="2"/>
+  <text x="880" y="267" class="sans" font-size="20" font-weight="800" fill="#991B1B" text-anchor="start">Tenant A</text>
+  <text x="880" y="294" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start">Authenticated</text>
+  <text x="880" y="317" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start">regular user</text>
+  <rect x="1112" y="224" width="214" height="150" rx="12" fill="#FFFBEB" stroke="#FCD34D" stroke-width="2"/>
+  <text x="1130" y="255" class="sans" font-size="20" font-weight="800" fill="#92400E" text-anchor="start">Export Service</text>
+  <text x="1130" y="282" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start">Runs with wildcard</text>
+  <text x="1130" y="305" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start">admin_db role &amp;</text>
+  <text x="1130" y="328" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start">open HTTP client</text>
+  <path d="M1378,248 v102 a70.0,14 0 0 0 140,0 v-102 z" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="2"/>
+  <ellipse cx="1448.0" cy="248" rx="70.0" ry="14" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="2"/>
+  <path d="M1378,270 a70.0,14 0 0 0 140,0" fill="none" stroke="#FCA5A5" stroke-width="1.5"/>
+  <text x="1448.0" y="295.0" class="sans" font-size="19" font-weight="800" fill="#991B1B" text-anchor="middle">Tenant B</text>
+  <text x="1448.0" y="319.0" class="sans" font-size="16" font-weight="600" fill="#334155" text-anchor="middle">Invoices</text>
+  <line x1="1052" y1="299" x2="1108" y2="299" stroke="#DC2626" stroke-width="3" marker-end="url(#arr-red)"/>
+  <text x="1080" y="214" class="sans" font-size="16.5" font-weight="800" fill="#991B1B" text-anchor="middle">Forges req.org_id = B</text>
+  <line x1="1326" y1="299" x2="1374" y2="299" stroke="#DC2626" stroke-width="3" marker-end="url(#arr-red)"/>
+  <rect x="862" y="412" width="656" height="136" rx="12" fill="#1E293B" stroke="#0F172A" stroke-width="2"/>
+  <text x="880" y="443" class="sans" font-size="19" font-weight="800" fill="#F8FAFC" text-anchor="start">The Confused Deputy Bug</text>
+  <text x="880" y="470" class="mono" font-size="14.6" font-weight="500" fill="#E2E8F0" text-anchor="start">admin_db.query(&quot;SELECT * FROM invoices WHERE org_id = $1&quot;, req.org_id)</text>
+  <text x="880" y="492" class="mono" font-size="14.4" font-weight="500" fill="#E2E8F0" text-anchor="start">http.post(req.callback_url, json=rows)  # Reaches 169.254.169.254 IMDS!</text>
+  <rect x="862" y="576" width="656" height="192" rx="12" fill="#F0FDF4" stroke="#86EFAC" stroke-width="2"/>
+  <text x="880" y="607" class="sans" font-size="20" font-weight="800" fill="#166534" text-anchor="start">Enforce Caller-Scoped Authority at the Boundary</text>
+  <text x="880" y="634" class="sans" font-size="14.9" font-weight="500" fill="#334155" text-anchor="start">• Bind queries to authenticated caller.org_id (or database Row-Level Security),</text>
+  <text x="880" y="658" class="sans" font-size="17.5" font-weight="500" fill="#334155" text-anchor="start">  never an unchecked tenant ID from the request body.</text>
+  <text x="880" y="682" class="sans" font-size="15.9" font-weight="500" fill="#334155" text-anchor="start">• Deny private, loopback &amp; link-local IPs (169.254.169.254, 10.0.0.0/8) in</text>
+  <text x="880" y="706" class="sans" font-size="17.5" font-weight="500" fill="#334155" text-anchor="start">  the outbound webhook dialer after DNS resolution.</text>
+  <rect x="48" y="822" width="1504" height="50" rx="10" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.8"/>
+  <text x="800" y="854" class="sans" font-size="19" font-weight="700" fill="#0F172A" text-anchor="middle">Gate 2 rule: Check upgrade rollback loss and delegated authority even on code slated for simplification</text>
+</svg>

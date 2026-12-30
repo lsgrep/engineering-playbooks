@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" role="img" aria-label="Day-2 Operations: Innovation Tokens, 3 AM Test &amp; Blast Radius">
+  <defs>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Helvetica, Arial, sans-serif; }
+      .mono { font-family: "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace; }
+    </style>
+    <filter id="shadow" x="-4%" y="-4%" width="108%" height="110%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#334155"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#15803D"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#0369A1"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#B45309"/>
+    </marker>
+  </defs>
+  <rect x="2" y="2" width="1596" height="896" rx="18" fill="#F8F7F2" stroke="#E2E0D8" stroke-width="2"/>
+  <text x="800" y="62" class="sans" font-size="40" font-weight="800" fill="#0F172A" text-anchor="middle" letter-spacing="-0.02em">Day-2 Operations: Innovation Tokens, 3 AM Test &amp; Blast Radius</text>
+  <text x="800" y="98" class="sans" font-size="21" font-weight="500" fill="#64748B" text-anchor="middle">AI makes custom infrastructure trivial to generate on Day 1 and no cheaper to operate at 3:00 AM on Day 2</text>
+  <line x1="48" y1="118" x2="1552" y2="118" stroke="#E2E0D8" stroke-width="2"/>
+  <rect x="48" y="142" width="726" height="656" rx="16" fill="#FFFFFF" stroke="#D6D3C9" stroke-width="2" filter="url(#shadow)"/>
+  <path d="M50,158 a14,14 0 0 1 14,-14 h694 a14,14 0 0 1 14,14 v38 h-722 z" fill="#FFFBEB"/>
+  <line x1="48" y1="196" x2="774" y2="196" stroke="#FCD34D" stroke-width="1.5"/>
+  <rect x="72" y="156" width="150" height="28" rx="14.0" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.5"/>
+  <text x="147.0" y="175.04" class="sans" font-size="15" font-weight="700" fill="#92400E" text-anchor="middle">§5 OPERABILITY</text>
+  <text x="234" y="178" class="sans" font-size="24" font-weight="800" fill="#92400E" text-anchor="start">Carrying Cost &amp; The 3 AM Incident Test</text>
+  <rect x="84" y="224" width="654" height="156" rx="12" fill="#FFFBEB" stroke="#FCD34D" stroke-width="2"/>
+  <text x="102" y="255" class="sans" font-size="20" font-weight="800" fill="#92400E" text-anchor="start">Day 1: &quot;Free&quot; Agent-Generated Custom Infrastructure</text>
+  <text x="102" y="282" class="sans" font-size="17.5" font-weight="500" fill="#334155" text-anchor="start">• 2,500-LOC custom Postgres distributed cron scheduler</text>
+  <text x="102" y="306" class="sans" font-size="17.5" font-weight="500" fill="#334155" text-anchor="start">• Homemade retry DSL + 14 undocumented CLI recovery flags</text>
+  <text x="102" y="330" class="sans" font-size="16.3" font-weight="500" fill="#334155" text-anchor="start">• Generated in 10 minutes — spends 1 of the team&#x27;s ~3 Innovation Tokens!</text>
+  <line x1="411" y1="384" x2="411" y2="426" stroke="#DC2626" stroke-width="3.5" marker-end="url(#arr-red)"/>
+  <rect x="84" y="432" width="654" height="184" rx="12" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="2"/>
+  <text x="102" y="463" class="sans" font-size="20" font-weight="800" fill="#991B1B" text-anchor="start">Day 2: 3:00 AM Page to an Engineer Who Didn&#x27;t Write It</text>
+  <text x="102" y="490" class="sans" font-size="15.6" font-weight="500" fill="#334155" text-anchor="start">• Must hold 4 repos, lock leases &amp; coexisting legacy/sharded modes in head.</text>
+  <text x="102" y="514" class="sans" font-size="17.5" font-weight="500" fill="#334155" text-anchor="start">• Runs --cleanup-mode=legacy from stale runbook -&gt; mid-commit halt!</text>
+  <text x="102" y="538" class="sans" font-size="16.8" font-weight="500" fill="#334155" text-anchor="start">• Probe: Hand a staged failure + runbook to an unfamiliar teammate and</text>
+  <text x="102" y="562" class="sans" font-size="17.5" font-weight="500" fill="#334155" text-anchor="start">  time diagnosis &amp; safe recovery without the original author.</text>
+  <rect x="84" y="640" width="654" height="128" rx="12" fill="#F0FDF4" stroke="#86EFAC" stroke-width="2"/>
+  <text x="102" y="671" class="sans" font-size="19.5" font-weight="800" fill="#166534" text-anchor="start">Decision Rule: Choose Boring Primitives</text>
+  <text x="102" y="698" class="sans" font-size="16.3" font-weight="500" fill="#334155" text-anchor="start">Replace custom queues/schedulers with standard managed primitives unless</text>
+  <text x="102" y="722" class="sans" font-size="16.3" font-weight="500" fill="#334155" text-anchor="start">owning them delivers a core product guarantee no standard tool provides.</text>
+  <rect x="826" y="142" width="726" height="656" rx="16" fill="#FFFFFF" stroke="#D6D3C9" stroke-width="2" filter="url(#shadow)"/>
+  <path d="M828,158 a14,14 0 0 1 14,-14 h694 a14,14 0 0 1 14,14 v38 h-722 z" fill="#FEF2F2"/>
+  <line x1="826" y1="196" x2="1552" y2="196" stroke="#FCA5A5" stroke-width="1.5"/>
+  <rect x="850" y="156" width="132" height="28" rx="14.0" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.5"/>
+  <text x="916.0" y="175.04" class="sans" font-size="15" font-weight="700" fill="#991B1B" text-anchor="middle">§5 ISOLATION</text>
+  <text x="994" y="178" class="sans" font-size="24" font-weight="800" fill="#991B1B" text-anchor="start">Blast Radius &amp; Bulkhead Isolation</text>
+  <rect x="862" y="224" width="654" height="224" rx="12" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="2"/>
+  <text x="880" y="255" class="sans" font-size="20" font-weight="800" fill="#991B1B" text-anchor="start">✕ Shared Pool &amp; Root Prefix — Unbounded Blast Radius</text>
+  <text x="880" y="282" class="sans" font-size="17.3" font-weight="500" fill="#334155" text-anchor="start">• 20 teams share 1 unrestricted Spark pool &amp; s3://company-features/*</text>
+  <text x="880" y="306" class="sans" font-size="17.5" font-weight="500" fill="#334155" text-anchor="start">• Team A ships a Cartesian-join SQL typo:</text>
+  <text x="880" y="330" class="sans" font-size="16.8" font-weight="500" fill="#334155" text-anchor="start">    1. Consumes 100% of executor memory -&gt; Team B misses checkout SLA.</text>
+  <text x="880" y="354" class="sans" font-size="17.5" font-weight="500" fill="#334155" text-anchor="start">    2. Root cleanup bug deletes sibling tenant directories.</text>
+  <text x="880" y="378" class="sans" font-size="17.5" font-weight="500" fill="#334155" text-anchor="start">    3. Cost per changed row spikes from $0.002 to $4.80.</text>
+  <rect x="862" y="478" width="654" height="290" rx="12" fill="#F0FDF4" stroke="#86EFAC" stroke-width="2"/>
+  <text x="880" y="509" class="sans" font-size="20" font-weight="800" fill="#166534" text-anchor="start">✓ Bulkhead Isolation — Fault Contained to One Tenant</text>
+  <rect x="888" y="544" width="184" height="134" rx="12" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="2"/>
+  <text x="906" y="575" class="sans" font-size="18.5" font-weight="800" fill="#991B1B" text-anchor="start">Tenant A</text>
+  <text x="906" y="602" class="sans" font-size="16" font-weight="500" fill="#334155" text-anchor="start">Bad SQL hits</text>
+  <text x="906" y="624" class="sans" font-size="16" font-weight="500" fill="#334155" text-anchor="start">per-job scan</text>
+  <text x="906" y="646" class="sans" font-size="16" font-weight="500" fill="#334155" text-anchor="start">circuit breaker</text>
+  <rect x="1086" y="536" width="22" height="150" rx="4" fill="#1E293B" stroke="#0F172A" stroke-width="1"/>
+  <rect x="1296" y="536" width="22" height="150" rx="4" fill="#1E293B" stroke="#0F172A" stroke-width="1"/>
+  <rect x="1122" y="544" width="160" height="134" rx="12" fill="#FFFFFF" stroke="#D6D3C9" stroke-width="2"/>
+  <text x="1140" y="575" class="sans" font-size="18.5" font-weight="800" fill="#0F172A" text-anchor="start">Tenant B</text>
+  <text x="1140" y="602" class="sans" font-size="16" font-weight="500" fill="#334155" text-anchor="start">Healthy ✓</text>
+  <text x="1140" y="624" class="sans" font-size="16" font-weight="500" fill="#334155" text-anchor="start">Isolated quota</text>
+  <text x="1140" y="646" class="sans" font-size="16" font-weight="500" fill="#334155" text-anchor="start">&amp; IAM prefix</text>
+  <rect x="1332" y="544" width="160" height="134" rx="12" fill="#FFFFFF" stroke="#D6D3C9" stroke-width="2"/>
+  <text x="1350" y="575" class="sans" font-size="18.5" font-weight="800" fill="#0F172A" text-anchor="start">Tenant C</text>
+  <text x="1350" y="602" class="sans" font-size="16" font-weight="500" fill="#334155" text-anchor="start">Healthy ✓</text>
+  <text x="1350" y="624" class="sans" font-size="16" font-weight="500" fill="#334155" text-anchor="start">Meets latency</text>
+  <text x="1350" y="646" class="sans" font-size="16" font-weight="500" fill="#334155" text-anchor="start">&amp; cost SLO</text>
+  <text x="1189" y="730" class="sans" font-size="14.7" font-weight="800" fill="#166534" text-anchor="middle">Bulkheads: Per-tenant IAM prefixes + Fair-share pools + maximumBytesBilled caps.</text>
+  <rect x="48" y="822" width="1504" height="50" rx="10" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.8"/>
+  <text x="800" y="854" class="sans" font-size="19" font-weight="700" fill="#0F172A" text-anchor="middle">Verify blast radius with a noisy-neighbor fault + healthy control, and verify runbooks with an unfamiliar operator</text>
+</svg>

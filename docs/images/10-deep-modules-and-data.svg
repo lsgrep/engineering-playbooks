@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" role="img" aria-label="Software Design: Deep Modules &amp; Could This Be Data?">
+  <defs>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Helvetica, Arial, sans-serif; }
+      .mono { font-family: "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace; }
+    </style>
+    <filter id="shadow" x="-4%" y="-4%" width="108%" height="110%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#334155"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#15803D"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#0369A1"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#B45309"/>
+    </marker>
+  </defs>
+  <rect x="2" y="2" width="1596" height="896" rx="18" fill="#F8F7F2" stroke="#E2E0D8" stroke-width="2"/>
+  <text x="800" y="62" class="sans" font-size="40" font-weight="800" fill="#0F172A" text-anchor="middle" letter-spacing="-0.02em">Software Design: Deep Modules &amp; Could This Be Data?</text>
+  <text x="800" y="98" class="sans" font-size="21" font-weight="500" fill="#64748B" text-anchor="middle">Hide real complexity behind narrow contracts, and replace sprawling branching rules with verifiable tables</text>
+  <line x1="48" y1="118" x2="1552" y2="118" stroke="#E2E0D8" stroke-width="2"/>
+  <rect x="48" y="142" width="710" height="656" rx="16" fill="#FFFFFF" stroke="#D6D3C9" stroke-width="2" filter="url(#shadow)"/>
+  <path d="M50,158 a14,14 0 0 1 14,-14 h678 a14,14 0 0 1 14,14 v38 h-706 z" fill="#F0F9FF"/>
+  <line x1="48" y1="196" x2="758" y2="196" stroke="#7DD3FC" stroke-width="1.5"/>
+  <rect x="72" y="156" width="141" height="28" rx="14.0" fill="#F0F9FF" stroke="#7DD3FC" stroke-width="1.5"/>
+  <text x="142.5" y="175.04" class="sans" font-size="15" font-weight="700" fill="#075985" text-anchor="middle">§2 BOUNDARIES</text>
+  <text x="225" y="178" class="sans" font-size="22.0" font-weight="800" fill="#075985" text-anchor="start">Deep Module vs. Shallow Wrapper (Ousterhout)</text>
+  <text x="230" y="232" class="sans" font-size="22" font-weight="800" fill="#166534" text-anchor="middle">✓ Deep Module</text>
+  <rect x="134" y="248" width="192" height="62" rx="10" fill="#F0FDF4" stroke="#86EFAC" stroke-width="2.5"/>
+  <text x="230" y="286" class="sans" font-size="18.5" font-weight="800" fill="#166534" text-anchor="middle">Narrow Contract</text>
+  <line x1="230" y1="310" x2="230" y2="336" stroke="#15803D" stroke-width="3"/>
+  <rect x="84" y="336" width="292" height="340" rx="12" fill="#F0FDF4" stroke="#86EFAC" stroke-width="2"/>
+  <text x="102" y="367" class="sans" font-size="20" font-weight="800" fill="#166534" text-anchor="start">Deep Implementation</text>
+  <text x="102" y="394" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start">store.put_idempotent(</text>
+  <text x="102" y="417" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start">    order_id, payload</text>
+  <text x="102" y="440" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start">)</text>
+  <text x="102" y="463" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start"></text>
+  <text x="102" y="486" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start">Internally hides:</text>
+  <text x="102" y="509" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start">• Idempotency key &amp; fencing</text>
+  <text x="102" y="532" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start">• Wire serialization</text>
+  <text x="102" y="555" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start">• Bounded backoff &amp; retries</text>
+  <text x="102" y="578" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start">• Clean domain errors</text>
+  <text x="568" y="232" class="sans" font-size="22" font-weight="800" fill="#991B1B" text-anchor="middle">✕ Shallow Wrapper</text>
+  <rect x="412" y="248" width="312" height="128" rx="12" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="2"/>
+  <text x="430" y="279" class="sans" font-size="19" font-weight="800" fill="#991B1B" text-anchor="start">Wide Flag-Ridden API</text>
+  <text x="430" y="306" class="mono" font-size="14.3" font-weight="500" fill="#334155" text-anchor="start">is_batch=False, skip_fraud=True,</text>
+  <text x="430" y="326" class="mono" font-size="15" font-weight="500" fill="#334155" text-anchor="start">legacy_mode=True, raw_err=True</text>
+  <line x1="568" y1="376" x2="568" y2="404" stroke="#DC2626" stroke-width="3"/>
+  <rect x="412" y="404" width="312" height="92" rx="12" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="2"/>
+  <text x="430" y="435" class="sans" font-size="19" font-weight="800" fill="#991B1B" text-anchor="start">Thin Pass-Through Body</text>
+  <text x="430" y="462" class="sans" font-size="16.5" font-weight="500" fill="#334155" text-anchor="start">Splits every branch on flags &amp;</text>
+  <text x="430" y="484" class="sans" font-size="16.5" font-weight="500" fill="#334155" text-anchor="start">leaks raw transport exceptions.</text>
+  <rect x="412" y="522" width="312" height="154" rx="12" fill="#FFFFFF" stroke="#D6D3C9" stroke-width="2"/>
+  <text x="430" y="553" class="sans" font-size="19" font-weight="800" fill="#0F172A" text-anchor="start">Fix: Re-Separate Flows</text>
+  <text x="430" y="580" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start">Undo the wrong abstraction</text>
+  <text x="430" y="603" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start">(Sandi Metz): split distinct</text>
+  <text x="430" y="626" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start">callers apart; pull shared</text>
+  <text x="430" y="649" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start">invariants down.</text>
+  <text x="403" y="760" class="sans" font-size="16.6" font-weight="700" fill="#075985" text-anchor="middle">Probe: Count caller ceremony &amp; boolean flags vs. complexity actually hidden.</text>
+  <rect x="790" y="142" width="762" height="656" rx="16" fill="#FFFFFF" stroke="#D6D3C9" stroke-width="2" filter="url(#shadow)"/>
+  <path d="M792,158 a14,14 0 0 1 14,-14 h730 a14,14 0 0 1 14,14 v38 h-758 z" fill="#F0FDF4"/>
+  <line x1="790" y1="196" x2="1552" y2="196" stroke="#86EFAC" stroke-width="1.5"/>
+  <rect x="814" y="156" width="105" height="28" rx="14.0" fill="#F0FDF4" stroke="#86EFAC" stroke-width="1.5"/>
+  <text x="866.5" y="175.04" class="sans" font-size="15" font-weight="700" fill="#166534" text-anchor="middle">§2 POLICY</text>
+  <text x="931" y="178" class="sans" font-size="20.6" font-weight="800" fill="#166534" text-anchor="start">Could This Be Data? (Rule of Least Power — Berners-Lee)</text>
+  <rect x="818" y="224" width="224" height="536" rx="12" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="2"/>
+  <text x="836" y="255" class="sans" font-size="19.5" font-weight="800" fill="#991B1B" text-anchor="start">Too Procedural</text>
+  <text x="836" y="282" class="sans" font-size="16.5" font-weight="500" fill="#334155" text-anchor="start">150-Line Nested</text>
+  <text x="836" y="304" class="sans" font-size="16.5" font-weight="500" fill="#334155" text-anchor="start">if / elif Sprawl</text>
+  <text x="836" y="326" class="sans" font-size="16.5" font-weight="500" fill="#334155" text-anchor="start"></text>
+  <text x="836" y="348" class="sans" font-size="16.5" font-weight="500" fill="#334155" text-anchor="start">if state == DRAFT:</text>
+  <text x="836" y="370" class="sans" font-size="16.5" font-weight="500" fill="#334155" text-anchor="start">  if role == AUTHOR:</text>
+  <text x="836" y="392" class="sans" font-size="16.5" font-weight="500" fill="#334155" text-anchor="start">    ...</text>
+  <text x="836" y="414" class="sans" font-size="16.5" font-weight="500" fill="#334155" text-anchor="start">  elif role == ADMIN:</text>
+  <text x="836" y="436" class="sans" font-size="16.5" font-weight="500" fill="#334155" text-anchor="start">    ...</text>
+  <text x="836" y="458" class="sans" font-size="16.5" font-weight="500" fill="#334155" text-anchor="start"></text>
+  <text x="836" y="480" class="sans" font-size="16.5" font-weight="500" fill="#334155" text-anchor="start">• Missing transitions</text>
+  <text x="836" y="502" class="sans" font-size="16.5" font-weight="500" fill="#334155" text-anchor="start">  hide inside branches</text>
+  <text x="836" y="524" class="sans" font-size="16.5" font-weight="500" fill="#334155" text-anchor="start">• Hard to audit matrix</text>
+  <text x="836" y="546" class="sans" font-size="16.5" font-weight="500" fill="#334155" text-anchor="start">  for completeness</text>
+  <rect x="1058" y="224" width="232" height="536" rx="12" fill="#F0FDF4" stroke="#86EFAC" stroke-width="2"/>
+  <text x="1076" y="255" class="sans" font-size="19.5" font-weight="800" fill="#166534" text-anchor="start">Sweet Spot ✓</text>
+  <text x="1076" y="282" class="sans" font-size="16.5" font-weight="500" fill="#334155" text-anchor="start">Plain Static Table</text>
+  <text x="1076" y="304" class="sans" font-size="16.5" font-weight="500" fill="#334155" text-anchor="start">+ 5-Line Lookup</text>
+  <text x="1076" y="326" class="sans" font-size="16.5" font-weight="500" fill="#334155" text-anchor="start"></text>
+  <text x="1076" y="348" class="sans" font-size="16.5" font-weight="500" fill="#334155" text-anchor="start">TRANSITIONS = {</text>
+  <text x="1076" y="370" class="sans" font-size="16.5" font-weight="500" fill="#334155" text-anchor="start">  (DRAFT, AUTHOR):</text>
+  <text x="1076" y="392" class="sans" font-size="16.5" font-weight="500" fill="#334155" text-anchor="start">    SUBMITTED,</text>
+  <text x="1076" y="414" class="sans" font-size="16.5" font-weight="500" fill="#334155" text-anchor="start">  (SUBMITTED, REV):</text>
+  <text x="1076" y="436" class="sans" font-size="16.5" font-weight="500" fill="#334155" text-anchor="start">    APPROVED,</text>
+  <text x="1076" y="458" class="sans" font-size="16.5" font-weight="500" fill="#334155" text-anchor="start">}</text>
+  <text x="1076" y="480" class="sans" font-size="16.5" font-weight="500" fill="#334155" text-anchor="start"></text>
+  <text x="1076" y="502" class="sans" font-size="16.5" font-weight="500" fill="#334155" text-anchor="start">• Exhaustive check in</text>
+  <text x="1076" y="524" class="sans" font-size="16.5" font-weight="500" fill="#334155" text-anchor="start">  a 3-line unit test</text>
+  <text x="1076" y="546" class="sans" font-size="16.5" font-weight="500" fill="#334155" text-anchor="start">• Zero control flow</text>
+  <rect x="1306" y="224" width="222" height="536" rx="12" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="2"/>
+  <text x="1324" y="255" class="sans" font-size="18.7" font-weight="800" fill="#991B1B" text-anchor="start">Config Gone Too Far</text>
+  <text x="1324" y="282" class="sans" font-size="16.5" font-weight="500" fill="#334155" text-anchor="start">Turing-Complete</text>
+  <text x="1324" y="304" class="sans" font-size="16.5" font-weight="500" fill="#334155" text-anchor="start">YAML / JSON DSL</text>
+  <text x="1324" y="326" class="sans" font-size="16.5" font-weight="500" fill="#334155" text-anchor="start"></text>
+  <text x="1324" y="348" class="sans" font-size="16.5" font-weight="500" fill="#334155" text-anchor="start">rules:</text>
+  <text x="1324" y="370" class="sans" font-size="16.5" font-weight="500" fill="#334155" text-anchor="start">  when: &quot;{{ if env</text>
+  <text x="1324" y="392" class="sans" font-size="16.5" font-weight="500" fill="#334155" text-anchor="start">    and user.role }}&quot;</text>
+  <text x="1324" y="414" class="sans" font-size="16.5" font-weight="500" fill="#334155" text-anchor="start">  loop: ${{ items }}</text>
+  <text x="1324" y="436" class="sans" font-size="16.5" font-weight="500" fill="#334155" text-anchor="start"></text>
+  <text x="1324" y="458" class="sans" font-size="16.5" font-weight="500" fill="#334155" text-anchor="start">• Untyped programming</text>
+  <text x="1324" y="480" class="sans" font-size="16.5" font-weight="500" fill="#334155" text-anchor="start">  language in strings</text>
+  <text x="1324" y="502" class="sans" font-size="16.5" font-weight="500" fill="#334155" text-anchor="start">• No static checks,</text>
+  <text x="1324" y="524" class="sans" font-size="16.5" font-weight="500" fill="#334155" text-anchor="start">  IDE or debugger</text>
+  <text x="1324" y="546" class="sans" font-size="16.5" font-weight="500" fill="#334155" text-anchor="start">• Move back to code!</text>
+  <rect x="48" y="822" width="1504" height="50" rx="10" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.8"/>
+  <text x="800" y="854" class="sans" font-size="19" font-weight="700" fill="#0F172A" text-anchor="middle">Inline trivial pass-through wrappers; put static matrices in data and real control flow in typed code</text>
+</svg>

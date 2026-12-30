@@ -19,7 +19,7 @@ A **lens** treats review like a falsifiable experiment:
 4. **Check False Positives** — Actively look for an existing DB constraint, deployment barrier or domain rule that makes the design safe.
 5. **Compact Fix** — Collapse bloat into the smallest direct implementation that preserves the contract.
 
-![Surface Checklist Review vs. First-Principles Lens Review](images/02-checklist-vs-lens.jpg)
+![Surface Checklist Review vs. First-Principles Lens Review](images/02-checklist-vs-lens.svg)
 
 ### Evidence Grades & Agent-Era Severity
 
@@ -36,7 +36,7 @@ A **lens** treats review like a falsifiable experiment:
 
 Review gates run **top to bottom**. If a PR or RFC fails **Gate 1**, still run **Gate 2**, because a rewrite can carry the same data loss or access bug into fewer lines. Leave Gates 3 and 4 until the code is collapsed—never spend review budget tuning retries, thread pools or cache TTLs inside scaffolding that should be deleted.
 
-![The 4 Triage Gates of Engineering Review](images/01-triage-gates.jpg)
+![The 4 Triage Gates of Engineering Review](images/01-triage-gates.svg)
 
 ---
 
@@ -44,7 +44,7 @@ Review gates run **top to bottom**. If a PR or RFC fails **Gate 1**, still run *
 
 **Lenses covered:** *Essential vs. Accidental Complexity · Inversion / Delete-First Design · 10× / 100× Scale Stress Test (and 0.1× Shrink Test) · Data Gravity (Push Computation to the Right Boundary) · Make Illegal States Unrepresentable · Requirement Provenance · Chesterton's Fence · Change Coupling* ([playbook §1](../playbooks/engineering-review-lenses.md#1-architecture--complexity-lenses))
 
-![Gate 1: Accidental Complexity vs. Essential Design](images/03-accidental-complexity.jpg)
+![Gate 1: Accidental Complexity vs. Essential Design](images/03-accidental-complexity.svg)
 
 ### Example 1: Deleting an 1,862-Line Reconciler (*Essential vs. Accidental Complexity* + *Data Gravity* + *Make Illegal States Unrepresentable*)
 
@@ -53,7 +53,7 @@ Review gates run **top to bottom**. If a PR or RFC fails **Gate 1**, still run *
 * **Lens review:** *"Which subsystem disappears if we change our earlier mutable-write choice?"*
 * **Compact fix:** Write each batch under an immutable version prefix (`features/v=42/`) and advance one atomic pointer on completion—or diff once at the source Delta table before replicating only the 2% changed rows (*Data Gravity*). Ghost keys become impossible by construction, and 1,862 lines of reconciliation code drop to **zero**.
 
-![Architecture Deep Dive: Scale Extremes, Coupling & Chesterton's Fence](images/09-scale-coupling-chesterton.jpg)
+![Architecture Deep Dive: Scale Extremes, Coupling & Chesterton's Fence](images/09-scale-coupling-chesterton.svg)
 
 ### Example 2: The 8-Minute Cluster for 500 Rows & The Unchallenged 5-Minute SLA (*100× Scale / 0.1× Shrink Test* + *Requirement Provenance*)
 
@@ -111,33 +111,39 @@ class GeneratedFeeEngine:
 ### Example 5: Unbraiding Mutation, Units, Clocks & Resource Leaks (*Simple vs. Easy* + *Honest Names & Units* + *Hidden Mutation & Time* + *Resource Lifecycle*)
 
 ```python
-# BEFORE: Dishonest "get_*" name, mutates caller dict, unitless timeout, ambient clock, leaks semaphore!
-async def get_export_plan(payload: dict):
-    await export_sem.acquire()
-    tier = payload.pop("tier", "free")     # Mutates caller's dict in place!
-    timeout = payload.get("timeout", 30)   # Seconds or ms? (NASA lost Mars Climate Orbiter to lbf·s vs N·s)
-    now = datetime.now()                   # Local timezone — unreplayable across DST/midnight
-    rows = await db.fetch_plan(tier, timeout)  # CancelledError here leaks export_sem forever!
-    export_sem.release()
-    return rows
+# BEFORE: Dishonest "get_*" name, mutates caller list, unitless quota, ambient clock, leaks file handle!
+def get_upload_batch(sizes: list[int], cfg: dict, path: Path):
+    spool = path.open("wb")
+    sizes.sort()                           # Mutates caller's list in place!
+    quota = cfg.get("quota", 64)           # Bytes, KiB, or MiB? (Mars Climate Orbiter: lbf·s vs N·s)
+    stamped = datetime.now()               # Local timezone — unreplayable across DST/midnight
+    if sum(sizes) > quota:
+        raise ValueError("over quota")     # Early raise skips spool.close() and leaks the file handle!
+    spool.write(f"{stamped}:{sizes}\n".encode())
+    spool.close()
+    return sizes
 ```
 
 ```python
-# AFTER: Explicit units (seconds, UTC), pure testable core, and cancellation-safe lexical scope
-def build_query(tier: str, timeout_s: int, now_utc: datetime) -> PlanQuery:
-    if not 1 <= timeout_s <= 60:
-        raise ValueError("timeout must be between 1 and 60 seconds")
-    return PlanQuery(tier=tier, deadline_utc=now_utc + timedelta(seconds=timeout_s))
+# AFTER: Explicit units (bytes, MiB, UTC), pure testable core, and scoped resource cleanup
+def plan_batch(sizes_b: Sequence[int], quota_mib: int, now_utc: datetime) -> BatchPlan:
+    if type(quota_mib) is not int or not 1 <= quota_mib <= 512:
+        raise ValueError("quota_mib must be an int between 1 and 512 MiB")
+    ordered = tuple(sorted(sizes_b))
+    if sum(ordered) > quota_mib * 1024 * 1024:
+        raise ValueError("batch exceeds quota")
+    return BatchPlan(sizes_b=ordered, expires_utc=now_utc + timedelta(hours=1))
 
-async def fetch_export_plan(payload: Mapping[str, Any], now_utc: datetime):
-    # Callers send `timeout` in seconds. Renaming that key here would silently give them the default.
-    query = build_query(payload.get("tier", "free"), payload.get("timeout", 30), now_utc)
-    async with export_sem:  # Releases permit on return, exception, OR asyncio.CancelledError
-        return await db.execute(query)
+def write_upload_batch(sizes_b: Sequence[int], cfg: Mapping[str, Any], path: Path, now_utc: datetime):
+    # Callers send `quota` in MiB. Renaming that key here would silently give them the default.
+    plan = plan_batch(sizes_b, cfg.get("quota", 64), now_utc)
+    with path.open("wb") as spool:  # Closes handle on return or any exception
+        spool.write(plan.serialize())
+    return plan
 ```
 *(Incident reference: NASA's [1999 Mars Climate Orbiter mishap report](https://llis.nasa.gov/llis_lib/pdf/1009464main1_0641-mr.pdf) traced spacecraft loss to ground software emitting pound-force seconds into an interface expecting newton-seconds.)*
 
-![Software Design: Deep Modules & Could This Be Data?](images/10-deep-modules-and-data.jpg)
+![Software Design: Deep Modules & Could This Be Data?](images/10-deep-modules-and-data.svg)
 
 ### Example 6: Flag-Ridden Shallow Wrappers & Broken Substitutes (*Deep Modules vs. Shallow Wrappers* + *Behavioral Substitutability*)
 
@@ -170,7 +176,7 @@ And when starting a greenfield system (*Gall's Law*), ship the single-node walki
 
 **Lenses covered:** *Failure-Mode / Adversarial Pre-Mortem · Idempotency, Replayability & Monotonicity · Single Source of Truth & Split-Brain Audit · Interleavings & Check-Then-Act · End-to-End Argument* ([playbook §3](../playbooks/engineering-review-lenses.md#3-distributed-systems--correctness-lenses))
 
-![Interleavings: How a Stalled Reader Reverts a Confirmed Write](images/04-interleaving-race.jpg)
+![Interleavings: How a Stalled Reader Reverts a Confirmed Write](images/04-interleaving-race.svg)
 
 ### Example 8: Stalled Reader Overwrites a Confirmed Update (*Interleavings & Check-Then-Act*)
 
@@ -186,7 +192,7 @@ def get_profile(user_id):
 * **Probe:** Pause `Reader A` right after `db.load(v1)`. Let `Writer B` commit `v2`, delete the cache entry, and return `200 OK` to the customer. Resume `Reader A`: it writes `v1` with a 1-hour TTL, reverting a confirmed save! (The [October 2025 AWS DynamoDB DNS outage](https://aws.amazon.com/message/101925/) followed this exact check-then-act pattern when a stalled enactor overwrote a newer DNS plan.)
 * **Fix:** Either delete the cache if replayed bursts still meet latency without it (`L = λW` gives a mean of only `50 req/s × 1 ms = 0.05` concurrent DB calls, but says nothing about peaks), or advance a monotonic generation key on invalidation and fill conditionally (`set_if_generation_matches`).
 
-![Distributed Correctness: Pre-Mortems, End-to-End & Monotonicity](images/11-pre-mortem-e2e-monotonicity.jpg)
+![Distributed Correctness: Pre-Mortems, End-to-End & Monotonicity](images/11-pre-mortem-e2e-monotonicity.svg)
 
 ### Example 9: Premature `_SUCCESS` Markers & Middleman `200 OK`s (*Adversarial Pre-Mortem* + *End-to-End Argument*)
 
@@ -219,7 +225,7 @@ SET score = EXCLUDED.score, event_ts = EXCLUDED.event_ts;
 
 **Lenses covered:** *Work Amplification / Zero-Waste Ratio · Mechanical Sympathy · Critical Path & Amdahl's Law · Little's Law & Pipeline Concurrency · Tail Latency & Skew Analysis · USE Method · Cold-Start & Control-Plane Overhead · Utilization Knee* ([playbook §4](../playbooks/engineering-review-lenses.md#4-performance--resource-efficiency-lenses))
 
-![Performance & Economics: Work Amplification & The Utilization Knee](images/05-performance-and-knee.jpg)
+![Performance & Economics: Work Amplification & The Utilization Knee](images/05-performance-and-knee.svg)
 
 ### Example 11: Concurrency Starvation at 4% CPU (*Little's Law* + *Mechanical Sympathy* + *USE Method*)
 
@@ -234,7 +240,7 @@ SET score = EXCLUDED.score, event_ts = EXCLUDED.event_ts;
   * `ρ = 0.50` $\rightarrow$ `2.0×` · `ρ = 0.70` $\rightarrow$ `3.3×` · `ρ = 0.90` $\rightarrow$ **`10.0×`** · `ρ = 0.95` $\rightarrow$ **`20.0×`**!
   * *Limitation:* Multi-server pools (`M/M/c`) and bounded queues alter exact numbers, but the nonlinear knee remains: running at 90% leaves zero margin when 1 of 3 zones fails over (`+50%` load pushes `ρ > 1.0`). Cut **Work Amplification** first (don't move 800 GB to change 2 GB of rows!) before shaving online safety headroom.
 
-![Performance Deep Dive: Critical Path, Skew & Cold-Start Waste](images/12-critical-path-and-coldstart.jpg)
+![Performance Deep Dive: Critical Path, Skew & Cold-Start Waste](images/12-critical-path-and-coldstart.svg)
 
 ### Example 13: Hot-Key Stragglers & 11-Minute Cold Starts (*Critical Path* + *Tail Latency & Skew* + *Cold-Start Overhead*)
 
@@ -245,9 +251,9 @@ SET score = EXCLUDED.score, event_ts = EXCLUDED.event_ts;
 
 ## 5. Economics & Day-2 Operations (4 Lenses)
 
-**Lenses covered:** *Unit Economics · Day-2 / On-Call Operability ("3 AM Incident Test") · Blast Radius & Coupling Audit · Carrying Cost & Innovation Tokens* ([playbook §5](../playbooks/engineering-review-lenses.md#5-economics--day-2-operations-lenses))
+**Lenses covered:** *Unit Economics · Day-2 / On-Call Operability · Blast Radius & Coupling Audit · Carrying Cost & Innovation Tokens* ([playbook §5](../playbooks/engineering-review-lenses.md#5-economics--day-2-operations-lenses))
 
-![Day-2 Operations: Innovation Tokens, 3 AM Test & Blast Radius](images/13-day2-ops-and-blast-radius.jpg)
+![Day-2 Operations: Innovation Tokens, 3 AM Test & Blast Radius](images/13-day2-ops-and-blast-radius.svg)
 
 ### Example 14: "Free" Agent-Generated Infra vs. The 3 AM Page (*Carrying Cost & Innovation Tokens* + *Day-2 Operability*)
 
@@ -265,7 +271,7 @@ SET score = EXCLUDED.score, event_ts = EXCLUDED.event_ts;
 
 **Lenses covered:** *Backpressure & Bounded Queues · Metastable Failure · Static Stability · Ruin & Restore* ([playbook §6](../playbooks/engineering-review-lenses.md#6-overload--recovery-lenses))
 
-![Metastable Failure: Why Systems Stay Down After the Fault Heals](images/06-metastable-retry-storm.jpg)
+![Metastable Failure: Why Systems Stay Down After the Fault Heals](images/06-metastable-retry-storm.svg)
 
 ### Example 16: Stacked Retries Sustaining a 2-Hour Outage (*Metastable Failure* + *Backpressure & Bounded Queues*)
 
@@ -283,7 +289,7 @@ SET score = EXCLUDED.score, event_ts = EXCLUDED.event_ts;
       await handle(req)
   ```
 
-![Overload & Recovery: Static Stability & Ruin-and-Restore](images/14-static-stability-ruin-restore.jpg)
+![Overload & Recovery: Static Stability & Ruin-and-Restore](images/14-static-stability-ruin-restore.svg)
 
 ### Example 17: Surviving a Control-Plane Outage & Timing Real Restore (*Static Stability* + *Ruin & Restore*)
 
@@ -296,7 +302,7 @@ SET score = EXCLUDED.score, event_ts = EXCLUDED.event_ts;
 
 **Lenses covered:** *One-Way vs. Two-Way Doors · Hyrum's Law · Mixed-Version Window · Data Is a Deploy* ([playbook §7](../playbooks/engineering-review-lenses.md#7-change--evolution-lenses))
 
-![Safe Evolution & Security Boundaries](images/07-evolution-and-security.jpg)
+![Safe Evolution & Security Boundaries](images/07-evolution-and-security.svg)
 
 ### Example 18: The SQLite Upgrade That Succeeds and Wipes Customer Drafts (*Mixed-Version Window*)
 
@@ -315,7 +321,7 @@ DROP TABLE IF EXISTS reports;
   * And during rolling deploys, never reuse old flags or drop columns while v1 servers still run ([Knight Capital's 2012 rollout missed 1 of 8 servers](https://www.sec.gov/files/litigation/admin/2013/34-70694.pdf), triggering dead flag code that lost **$460M in 45 minutes**).
 * **Fix:** Follow **Expand** (add `submissions`, teach readers both schemas) $\rightarrow$ **Migrate** (dual-write & backfill while rollback to v1 still works) $\rightarrow$ **Contract** (drop legacy tables only after the rollback window closes).
 
-![Change & Evolution: Data Is a Deploy & Hyrum's Law](images/15-data-deploy-hyrums-law.jpg)
+![Change & Evolution: Data Is a Deploy & Hyrum's Law](images/15-data-deploy-hyrums-law.svg)
 
 ### Example 19: Fleet-Wide Config Pushes & Undocumented Contracts (*Data Is a Deploy* + *Hyrum's Law* + *One-Way Doors*)
 
@@ -341,7 +347,7 @@ async def export_invoices(req: ExportRequest, caller: AuthenticatedUser):
 * **Confused Deputy fix:** Never trust `req.org_id` under a wildcard service account—query `WHERE org_id = caller.org_id` (or enforce tenant Row-Level Security) and block private/link-local IPs (`169.254.169.254`, `10.0.0.0/8`) on outbound webhooks.
 * **Stolen Key Drill:** If your CI runner's token leaked 60 minutes ago ([CircleCI Dec 2022 malware session theft](https://circleci.com/blog/jan-4-2023-incident-report/)), how many production databases can it read, and how long does rotation take? Replace shared long-lived static secrets with short-lived (`<15 min`), job-scoped OIDC tokens and rehearse revocation.
 
-![Security & Privacy: Supply Chain, Stolen Keys & Toxic Data](images/16-supply-chain-toxic-data.jpg)
+![Security & Privacy: Supply Chain, Stolen Keys & Toxic Data](images/16-supply-chain-toxic-data.svg)
 
 ### Example 21: Mutable GitHub Action Tags & Forgotten PII Copies (*Transitive Trust* + *Toxic Data*)
 
@@ -360,14 +366,14 @@ async def export_invoices(req: ExportRequest, caller: AuthenticatedUser):
 
 **Lenses covered:** *Cheapest Disproof · Near-Miss Pass · Goodhart's Law · Gray Failure · Explain One Row* ([playbook §9](../playbooks/engineering-review-lenses.md#9-evidence--verification-lenses))
 
-![Verification Blind Spots & AI Agent Guardrails](images/08-verification-and-agents.jpg)
+![Verification Blind Spots & AI Agent Guardrails](images/08-verification-and-agents.svg)
 
 ### Example 22: 100% Test Coverage Shipping `None` & Green Dashboards During Outages (*Near-Miss Pass* + *Gray Failure*)
 
 * **Near-Miss Pass (Mutation probe):** A test calls `res = apply_discount(items)` and only asserts `assert len(res) == 2` (or asserts that a mock called itself). Flip `price - discount` to `None` in a scratch copy: **every test still passes**! Always verify a new test **fails** when you break the production branch it claims to guard.
 * **Gray Failure:** Load-balancer `/healthz` checks only `return {"ok": True}` while the worker's Kafka consumer thread died 3 hours ago or 1 of 10 replicas drops 100% of writes fast (skewing mean latency *down*!). Probe health from an independent synthetic client and alert on stalled consumer lag/progress age.
 
-![Evidence & Observability: Goodhart's Law, Disproof & Lineage](images/17-goodhart-disproof-lineage.jpg)
+![Evidence & Observability: Goodhart's Law, Disproof & Lineage](images/17-goodhart-disproof-lineage.svg)
 
 ### Example 23: Post-Queue Timers, 2-Day Disproofs & Row Lineage (*Goodhart's Law* + *Cheapest Disproof* + *Explain One Row*)
 
@@ -379,7 +385,7 @@ async def export_invoices(req: ExportRequest, caller: AuthenticatedUser):
 
 ## 10. AI & Agent Systems (7 Lenses)
 
-**Lenses covered:** *Could This Be Code? · Compounding Error (`pⁿ`) · Independent Judge · Lethal Trifecta · Context Economics · Scaffold Half-Life · Ironies of Automation* ([playbook §10](../playbooks/engineering-review-lenses.md#10-ai--agent-system-lenses))
+**Lenses covered:** *Could This Be Code? · Compounding Error · Independent Judge · Lethal Trifecta · Context Economics · Scaffold Half-Life · Ironies of Automation* ([playbook §10](../playbooks/engineering-review-lenses.md#10-ai--agent-system-lenses))
 
 ### Example 24: Exit Codes Beat Log Prompts, and Code Boundaries Beat "Ignore Injection" (*Could This Be Code?* + *Lethal Trifecta* + *Compounding Error* + *Independent Judge*)
 
@@ -387,7 +393,7 @@ async def export_invoices(req: ExportRequest, caller: AuthenticatedUser):
 * **Lethal Trifecta:** An agent that simultaneously holds **(1) Private Data** (internal repo/DB tokens), reads **(2) Untrusted Text** (public GitHub issues, emails, web pages) and has **(3) External Egress** (posting comments, outbound HTTP) can be prompt-injected into exfiltrating secrets ([GitHub MCP exploit, May 2025](https://invariantlabs.ai/blog/mcp-github-vulnerability)). Cut at least one leg **outside the model** in tool/network permissions.
 * **Compounding Error (`pⁿ`) & Independent Judge:** *(Model assumptions: `n` required sequential steps, conditional step success `p = 0.95` given prior successes, no self-repair $\rightarrow$ `0.95¹⁰ ≈ 60%`, `0.95²⁰ ≈ 36%`.)* Insert deterministic code verifiers (typecheck, schema parse, test run) between agent steps, and run code review in a separate **Independent Judge** context blinded to the author agent's rationale ([LLM self-preference bias](https://arxiv.org/abs/2404.13076)).
 
-![AI Economics & Resolving Competing Review Lenses](images/18-ai-economics-competing-lenses.jpg)
+![AI Economics & Resolving Competing Review Lenses](images/18-ai-economics-competing-lenses.svg)
 
 ### Example 25: Prefix Cache Busting, Deleting Old Scaffolds & Approval Fatigue (*Context Economics* + *Scaffold Half-Life* + *Ironies of Automation*)
 
@@ -405,7 +411,7 @@ Strong lenses pull against each other on purpose. When two teammates cite opposi
 |---|---|---|
 | **Delete-First** — Remove an odd sleep/validation stage | **Chesterton's Fence** — It may block a rare prod race | Check `git log -S` for the original incident and replay concurrent/historical inputs in scratch without it. |
 | **Simple vs. Easy** — Unbraid policy from HTTP/DB hooks | **Local Reasoning** — Don't scatter 1 flow across 6 tiny files | Check whether policy and I/O ever vary, fail or get tested separately. Extract pure decisions; keep 1-caller glue inline. |
-| **Honest Names & Units** — Rename unitless `timeout` field | **Hyrum's Law / Mixed-Version** — Callers rely on wire key | Parse wire `timeout` into `timeout_s: int` at entry today; rename wire JSON only via Expand $\rightarrow$ Dual-Read $\rightarrow$ Contract. |
+| **Honest Names & Units** — Rename unitless `quota` field | **Hyrum's Law / Mixed-Version** — Callers rely on wire key | Parse wire `quota` into `quota_mib: int` at entry today; rename wire JSON only via Expand $\rightarrow$ Dual-Read $\rightarrow$ Contract. |
 | **Single Source of Truth** — Read one authoritative store | **Static Stability** — Keep working when control plane dies | Sever the authority in a test: verify bounded-TTL local fallback keeps running and reconciles cleanly on reconnect. |
 | **Unit Economics** — Run pools at 90% CPU to cut VM spend | **Utilization Knee** — 90% utilization explodes burst queues | Replay peak burst + 1-zone failover; price the highest utilization that still meets P99 latency and recovery SLOs. |
 | **Compounding Error** — Add checkpoints in agent chains | **Ironies of Automation** — Frequent prompts cause click-through | Run deterministic checks automatically in code; page a human only for irreversible one-way doors with full context. |
@@ -416,6 +422,7 @@ Strong lenses pull against each other on purpose. When two teammates cite opposi
 
 Every lens below links to its canonical **Core Question**, **What it catches**, **Probe**, **False positives**, and **Decision rule** in [playbooks/engineering-review-lenses.md](../playbooks/engineering-review-lenses.md):
 
+<!-- catalog:start -->
 1. **[Architecture & Complexity (8)](../playbooks/engineering-review-lenses.md#1-architecture--complexity-lenses)** — Essential vs. Accidental Complexity · Inversion / Delete-First Design · 10× / 100× Scale Stress Test (and 0.1× Shrink Test) · Data Gravity (Push Computation to the Right Boundary) · Make Illegal States Unrepresentable · Requirement Provenance · Chesterton's Fence · Change Coupling
 2. **[Software Design & Simplicity (11)](../playbooks/engineering-review-lenses.md#2-software-design--simplicity-lenses)** — Proportional Weight · Simple vs. Easy · Honest Names & Units · Deep Modules vs. Shallow Wrappers · Could This Be Data? · Local Reasoning · Gall's Law · Resource Lifecycle & Cancellation · Parse, Don't Validate & Error Semantics · Hidden Mutation, Time & Order Coupling · Behavioral Substitutability
 3. **[Distributed Systems & Correctness (5)](../playbooks/engineering-review-lenses.md#3-distributed-systems--correctness-lenses)** — Failure-Mode / Adversarial Pre-Mortem · Idempotency, Replayability & Monotonicity · Single Source of Truth & Split-Brain Audit · Interleavings & Check-Then-Act · End-to-End Argument
@@ -425,7 +432,8 @@ Every lens below links to its canonical **Core Question**, **What it catches**, 
 7. **[Change & Evolution (4)](../playbooks/engineering-review-lenses.md#7-change--evolution-lenses)** — One-Way vs. Two-Way Doors · Hyrum's Law · Mixed-Version Window · Data Is a Deploy
 8. **[Security & Trust (4)](../playbooks/engineering-review-lenses.md#8-security--trust-lenses)** — Confused Deputy · Stolen Key Drill · Transitive Trust · Toxic Data
 9. **[Evidence & Verification (5)](../playbooks/engineering-review-lenses.md#9-evidence--verification-lenses)** — Cheapest Disproof · Near-Miss Pass · Goodhart's Law · Gray Failure · Explain One Row
-10. **[AI & Agent Systems (7)](../playbooks/engineering-review-lenses.md#10-ai--agent-system-lenses)** — Could This Be Code? · Compounding Error · Independent Judge · Lethal Trifecta · Context Economics · Scaffold Half-Life · Ironies of Automation
+10. **[AI & Agent System (7)](../playbooks/engineering-review-lenses.md#10-ai--agent-system-lenses)** — Could This Be Code? · Compounding Error · Independent Judge · Lethal Trifecta · Context Economics · Scaffold Half-Life · Ironies of Automation
+<!-- catalog:end -->
 
 ---
 
