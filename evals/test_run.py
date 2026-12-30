@@ -2,10 +2,14 @@
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
 import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import catalog
 
 if __package__:
     from . import run
@@ -70,10 +74,16 @@ class MetricsTest(unittest.TestCase):
 class PacketsTest(unittest.TestCase):
     def test_prepare_and_score(self):
         with tempfile.TemporaryDirectory() as tmp:
-            out = Path(tmp) / "trial"
+            out = Path(tmp)  # Existing empty directory (e.g. mktemp -d)
             cli = [sys.executable, run.__file__]
             subprocess.run([*cli, "prepare", out, "--repeats", "2"], check=True,
                            capture_output=True)
+            trial = run.load(out / "trial.json")
+            self.assertEqual(trial["split"], "dev")
+            self.assertEqual(trial["repeats"], 2)
+            self.assertEqual(trial["baseline_rev"], run.ORIGINAL)
+            self.assertEqual(len(trial["revised_rev"]), 40)
+            self.assertIsInstance(trial["revised_dirty"], bool)
             manifest = run.load(out / "manifest.json")
             grades_path = out / "grading" / "grades.json"
             grades = run.load(grades_path)
@@ -87,6 +97,15 @@ class PacketsTest(unittest.TestCase):
                     files.update(["SKILL.md", "playbook.md"])
                 self.assertEqual({p.name for p in packet.iterdir()}, files)
                 self.assertTrue(all(not p.is_symlink() for p in packet.iterdir()))
+                if job["variant"] == "revised":
+                    for md in packet.glob("*.md"):
+                        stripped = re.sub(r"```.*?```", "", md.read_text(encoding="utf-8"), flags=re.S)
+                        for target in re.findall(r"\[[^\]]*\]\(([^)]+)\)", stripped):
+                            if target.startswith(("http://", "https://", "mailto:", "#")):
+                                continue
+                            resolved = (md.parent / target.split("#", 1)[0]).resolve()
+                            self.assertTrue(resolved.exists() and packet.resolve() in resolved.parents,
+                                            f"{md.name} links outside packet: {target}")
                 self.assertEqual(set(grades[token]), {"case", "matches", "false_positives", "timed_out"})
                 grades[token].update(matches={}, false_positives=0)
             score = [*cli, "score", out]
@@ -142,3 +161,25 @@ class PacketsTest(unittest.TestCase):
                 self.assertTrue(dest.is_symlink())
                 self.assertEqual(dest.resolve(), expected_src)
                 self.assertEqual((dest / "playbook.md").resolve(), expected_book)
+
+    def test_catalog_handles_no_symlink_stub_and_rejects_drift(self):
+        catalog.verify_playbook_link()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            book = root / "playbooks" / "engineering-review-lenses.md"
+            skill = root / "skills" / "engineering-review-lenses"
+            book.parent.mkdir(parents=True)
+            skill.mkdir(parents=True)
+            book.write_text("# Book\n\nBody\n", encoding="utf-8")
+            stub = skill / "playbook.md"
+            stub.write_text("../../playbooks/engineering-review-lenses.md", encoding="utf-8")
+            catalog.verify_playbook_link(stub, book)
+            stub.write_text("# Copied book\nSecond line\n", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                catalog.verify_playbook_link(stub, book)
+        mutated = catalog.BOOK.read_text(encoding="utf-8").replace(
+            "### Gray Failure *(Huang et al.)*", "### Silent Degradation *(Huang et al.)*"
+        )
+        sections, count = catalog.catalog(mutated)
+        with self.assertRaises(ValueError):
+            catalog.verify_references(mutated, sections, count)

@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" role="img" aria-label="Change &amp; Evolution: Data Is a Deploy &amp; Hyrum&#x27;s Law">
+  <defs>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Helvetica, Arial, sans-serif; }
+      .mono { font-family: "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace; }
+    </style>
+    <filter id="shadow" x="-4%" y="-4%" width="108%" height="110%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#334155"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#15803D"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#0369A1"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#B45309"/>
+    </marker>
+  </defs>
+  <rect x="2" y="2" width="1596" height="896" rx="18" fill="#F8F7F2" stroke="#E2E0D8" stroke-width="2"/>
+  <text x="800" y="62" class="sans" font-size="40" font-weight="800" fill="#0F172A" text-anchor="middle" letter-spacing="-0.02em">Change &amp; Evolution: Data Is a Deploy &amp; Hyrum&#x27;s Law</text>
+  <text x="800" y="98" class="sans" font-size="21" font-weight="500" fill="#64748B" text-anchor="middle">Stage config and policy pushes with the same rigor as binaries, and spend review budget on one-way doors</text>
+  <line x1="48" y1="118" x2="1552" y2="118" stroke="#E2E0D8" stroke-width="2"/>
+  <rect x="48" y="142" width="736" height="656" rx="16" fill="#FFFFFF" stroke="#D6D3C9" stroke-width="2" filter="url(#shadow)"/>
+  <path d="M50,158 a14,14 0 0 1 14,-14 h704 a14,14 0 0 1 14,14 v38 h-732 z" fill="#FEF2F2"/>
+  <line x1="48" y1="196" x2="784" y2="196" stroke="#FCA5A5" stroke-width="1.5"/>
+  <rect x="72" y="156" width="114" height="28" rx="14.0" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.5"/>
+  <text x="129.0" y="175.04" class="sans" font-size="15" font-weight="700" fill="#991B1B" text-anchor="middle">§7 ROLLOUT</text>
+  <text x="198" y="178" class="sans" font-size="21.4" font-weight="800" fill="#991B1B" text-anchor="start">Data Is a Deploy (2024–2025 Global Outage Pattern)</text>
+  <rect x="82" y="220" width="668" height="160" rx="12" fill="#F0FDF4" stroke="#86EFAC" stroke-width="2"/>
+  <text x="100" y="251" class="sans" font-size="20" font-weight="800" fill="#166534" text-anchor="start">✓ Binary Code Change: Staged &amp; Guarded</text>
+  <rect x="104" y="276" width="138" height="78" rx="8" fill="#FFFFFF" stroke="#D6D3C9" stroke-width="1.8"/>
+  <text x="173.0" y="322" class="sans" font-size="18" font-weight="800" fill="#166534" text-anchor="middle">CI Suite</text>
+  <rect x="266" y="276" width="138" height="78" rx="8" fill="#FFFFFF" stroke="#D6D3C9" stroke-width="1.8"/>
+  <text x="335.0" y="322" class="sans" font-size="18" font-weight="800" fill="#166534" text-anchor="middle">1% Canary</text>
+  <rect x="428" y="276" width="144" height="78" rx="8" fill="#FFFFFF" stroke="#D6D3C9" stroke-width="1.8"/>
+  <text x="500.0" y="322" class="sans" font-size="18" font-weight="800" fill="#166534" text-anchor="middle">Wave Rollout</text>
+  <rect x="596" y="276" width="132" height="78" rx="8" fill="#FFFFFF" stroke="#D6D3C9" stroke-width="1.8"/>
+  <text x="662.0" y="322" class="sans" font-size="18" font-weight="800" fill="#166534" text-anchor="middle">Caught ✓</text>
+  <line x1="242" y1="315" x2="262" y2="315" stroke="#15803D" stroke-width="2.8" marker-end="url(#arr-green)"/>
+  <line x1="404" y1="315" x2="424" y2="315" stroke="#15803D" stroke-width="2.8" marker-end="url(#arr-green)"/>
+  <line x1="572" y1="315" x2="592" y2="315" stroke="#15803D" stroke-width="2.8" marker-end="url(#arr-green)"/>
+  <rect x="82" y="404" width="668" height="198" rx="12" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="2"/>
+  <text x="100" y="435" class="sans" font-size="20" font-weight="800" fill="#991B1B" text-anchor="start">✕ Unstaged Config / Policy Push: Instant Fleet-Wide Crash</text>
+  <text x="100" y="462" class="sans" font-size="14.8" font-weight="500" fill="#334155" text-anchor="start">Global rule, flag, or feature file bypasses canary -&gt; hits 100% of fleet at once!</text>
+  <text x="100" y="486" class="sans" font-size="16.2" font-weight="500" fill="#334155" text-anchor="start">• CrowdStrike (Jul 2024) · Google Cloud (Jun 2025) · Cloudflare (Nov 2025)</text>
+  <text x="100" y="510" class="sans" font-size="16.2" font-weight="500" fill="#334155" text-anchor="start">• Latent parser bug on empty/malformed data crashes every region together.</text>
+  <rect x="82" y="626" width="668" height="142" rx="12" fill="#F0F9FF" stroke="#7DD3FC" stroke-width="2"/>
+  <text x="100" y="657" class="sans" font-size="19" font-weight="800" fill="#075985" text-anchor="start">Rule: Validate, Version &amp; Canary Data With the Real Loader</text>
+  <text x="100" y="684" class="sans" font-size="15.8" font-weight="500" fill="#334155" text-anchor="start">• Feed malformed, empty &amp; oversized fixtures to the production parser in CI.</text>
+  <text x="100" y="708" class="sans" font-size="14.5" font-weight="500" fill="#334155" text-anchor="start">• Roll out config/policy files in regional waves with automatic last-good rollback.</text>
+  <rect x="816" y="142" width="736" height="656" rx="16" fill="#FFFFFF" stroke="#D6D3C9" stroke-width="2" filter="url(#shadow)"/>
+  <path d="M818,158 a14,14 0 0 1 14,-14 h704 a14,14 0 0 1 14,14 v38 h-732 z" fill="#FFFBEB"/>
+  <line x1="816" y1="196" x2="1552" y2="196" stroke="#FCD34D" stroke-width="1.5"/>
+  <rect x="840" y="156" width="132" height="28" rx="14.0" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.5"/>
+  <text x="906.0" y="175.04" class="sans" font-size="15" font-weight="700" fill="#92400E" text-anchor="middle">§7 CONTRACTS</text>
+  <text x="984" y="178" class="sans" font-size="24" font-weight="800" fill="#92400E" text-anchor="start">Hyrum&#x27;s Law &amp; One-Way vs. Two-Way Doors</text>
+  <rect x="850" y="220" width="668" height="232" rx="12" fill="#FFFBEB" stroke="#FCD34D" stroke-width="2"/>
+  <text x="868" y="251" class="sans" font-size="19.5" font-weight="800" fill="#92400E" text-anchor="start">Hyrum&#x27;s Law: Callers Depend on Every Observable Behavior</text>
+  <text x="868" y="278" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start">Promised API contract:  { &quot;status&quot;: 409, &quot;code&quot;: &quot;DUPLICATE&quot; }</text>
+  <text x="868" y="301" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start"></text>
+  <text x="868" y="324" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start">What callers actually bind to without telling you:</text>
+  <text x="868" y="347" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start">  • Exact human error text:  if &quot;already exists&quot; in resp.message</text>
+  <text x="868" y="370" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start">  • Implicit SQL row order without ORDER BY (why Go 1 randomized maps)</text>
+  <text x="868" y="393" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start">  • Null vs. omitted fields and response timing side-effects</text>
+  <rect x="850" y="480" width="320" height="288" rx="12" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="2"/>
+  <text x="868" y="511" class="sans" font-size="19.5" font-weight="800" fill="#991B1B" text-anchor="start">One-Way Doors (P0 Focus)</text>
+  <text x="868" y="538" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start">Costly or impossible to undo</text>
+  <text x="868" y="561" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start">after the first prod write:</text>
+  <text x="868" y="584" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start"></text>
+  <text x="868" y="607" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start">• Public API &amp; wire schemas</text>
+  <text x="868" y="630" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start">• Storage row-key &amp; partition</text>
+  <text x="868" y="653" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start">• Persistent external IDs</text>
+  <text x="868" y="676" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start">• Cross-tenant auth model</text>
+  <text x="868" y="699" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start">-&gt; Rehearse undo &amp; review deep!</text>
+  <rect x="1198" y="480" width="320" height="288" rx="12" fill="#F0FDF4" stroke="#86EFAC" stroke-width="2"/>
+  <text x="1216" y="511" class="sans" font-size="19.5" font-weight="800" fill="#166534" text-anchor="start">Two-Way Doors (Move Fast)</text>
+  <text x="1216" y="538" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start">Reversible in minutes with no</text>
+  <text x="1216" y="561" class="sans" font-size="17.0" font-weight="500" fill="#334155" text-anchor="start">stored data or client migration:</text>
+  <text x="1216" y="584" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start"></text>
+  <text x="1216" y="607" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start">• Private helper structure</text>
+  <text x="1216" y="630" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start">• Internal batch tuning</text>
+  <text x="1216" y="653" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start">• UI layout behind one caller</text>
+  <text x="1216" y="676" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start"></text>
+  <text x="1216" y="699" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start">-&gt; Keep compact &amp; ship!</text>
+  <rect x="48" y="822" width="1504" height="50" rx="10" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.8"/>
+  <text x="800" y="854" class="sans" font-size="19" font-weight="700" fill="#0F172A" text-anchor="middle">Canary dynamic data like code, test consumers against undocumented behaviors, and guard one-way boundaries</text>
+</svg>

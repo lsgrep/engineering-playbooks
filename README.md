@@ -10,7 +10,7 @@ Review a pull request by testing what could break. Pick a question from the play
 The [catalog](skills/engineering-review-lenses/SKILL.md#60-lenses-in-playbook-order) covers 60 lenses in 10 categories. Each entry includes a question, a failure example, a probe, a possible false alarm and a decision rule.
 <!-- catalog:end -->
 
-[![Surface Checklist Review vs. First-Principles Lens Review](docs/images/02-checklist-vs-lens.jpg)](docs/visual-guide.md)
+[![Surface Checklist Review vs. First-Principles Lens Review](docs/images/02-checklist-vs-lens.svg)](docs/visual-guide.md)
 
 ### Visual guide & slide deck
 
@@ -18,7 +18,7 @@ Walk through all 10 categories with 18 diagrams and 25 worked examples in the [i
 
 | The 4 Triage Gates | Metastable Failure |
 | :---: | :---: |
-| [![The 4 Triage Gates of Engineering Review](docs/images/01-triage-gates.jpg)](docs/visual-guide.md#the-four-triage-gates) | [![Metastable Failure: Why Systems Stay Down After the Fault Heals](docs/images/06-metastable-retry-storm.jpg)](docs/visual-guide.md#6-overload--recovery-4-lenses) |
+| [![The 4 Triage Gates of Engineering Review](docs/images/01-triage-gates.svg)](docs/visual-guide.md#the-four-triage-gates) | [![Metastable Failure: Why Systems Stay Down After the Fault Heals](docs/images/06-metastable-retry-storm.svg)](docs/visual-guide.md#6-overload--recovery-4-lenses) |
 
 ### Try a review
 

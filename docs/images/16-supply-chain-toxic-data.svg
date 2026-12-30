@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" role="img" aria-label="Security &amp; Privacy: Supply Chain, Stolen Keys &amp; Toxic Data">
+  <defs>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Helvetica, Arial, sans-serif; }
+      .mono { font-family: "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace; }
+    </style>
+    <filter id="shadow" x="-4%" y="-4%" width="108%" height="110%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#334155"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#15803D"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#0369A1"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#B45309"/>
+    </marker>
+  </defs>
+  <rect x="2" y="2" width="1596" height="896" rx="18" fill="#F8F7F2" stroke="#E2E0D8" stroke-width="2"/>
+  <text x="800" y="62" class="sans" font-size="40" font-weight="800" fill="#0F172A" text-anchor="middle" letter-spacing="-0.02em">Security &amp; Privacy: Supply Chain, Stolen Keys &amp; Toxic Data</text>
+  <text x="800" y="98" class="sans" font-size="21" font-weight="500" fill="#64748B" text-anchor="middle">Eliminate unreviewed mutable build inputs, rehearse credential revocation, and minimize stored personal data</text>
+  <line x1="48" y1="118" x2="1552" y2="118" stroke="#E2E0D8" stroke-width="2"/>
+  <rect x="48" y="142" width="726" height="656" rx="16" fill="#FFFFFF" stroke="#D6D3C9" stroke-width="2" filter="url(#shadow)"/>
+  <path d="M50,158 a14,14 0 0 1 14,-14 h694 a14,14 0 0 1 14,14 v38 h-722 z" fill="#FEF2F2"/>
+  <line x1="48" y1="196" x2="774" y2="196" stroke="#FCA5A5" stroke-width="1.5"/>
+  <rect x="72" y="156" width="159" height="28" rx="14.0" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.5"/>
+  <text x="151.5" y="175.04" class="sans" font-size="15" font-weight="700" fill="#991B1B" text-anchor="middle">§8 SUPPLY CHAIN</text>
+  <text x="243" y="178" class="sans" font-size="24" font-weight="800" fill="#991B1B" text-anchor="start">Transitive Trust &amp; Stolen Key Drill</text>
+  <rect x="84" y="224" width="290" height="132" rx="12" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="2"/>
+  <text x="102" y="255" class="sans" font-size="19" font-weight="800" fill="#991B1B" text-anchor="start">Mutable Tag: action@v2</text>
+  <text x="102" y="282" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start">External tag owner (or</text>
+  <text x="102" y="305" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start">attacker) repoints tag to</text>
+  <text x="102" y="328" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start">unreviewed commit!</text>
+  <line x1="376" y1="290" x2="424" y2="290" stroke="#DC2626" stroke-width="3.2" marker-end="url(#arr-red)"/>
+  <rect x="428" y="224" width="310" height="132" rx="12" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="2"/>
+  <text x="446" y="255" class="sans" font-size="19" font-weight="800" fill="#991B1B" text-anchor="start">CI Runner w/ Prod Keys</text>
+  <text x="446" y="282" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start">Malicious step dumps</text>
+  <text x="446" y="305" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start">shared static secrets</text>
+  <text x="446" y="328" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start">(tj-actions, Mar 2025)</text>
+  <rect x="84" y="384" width="654" height="152" rx="12" fill="#FFFBEB" stroke="#FCD34D" stroke-width="2"/>
+  <text x="102" y="415" class="sans" font-size="19.5" font-weight="800" fill="#92400E" text-anchor="start">Stolen Key Drill (CircleCI Dec 2022 Session Theft)</text>
+  <text x="102" y="442" class="sans" font-size="17.5" font-weight="500" fill="#334155" text-anchor="start">Assume a CI token or engineer session leaked 60 minutes ago:</text>
+  <text x="102" y="466" class="sans" font-size="16.8" font-weight="500" fill="#334155" text-anchor="start">• Which production stores can it read/mutate? How fast do alerts fire?</text>
+  <text x="102" y="490" class="sans" font-size="15.9" font-weight="500" fill="#334155" text-anchor="start">• Can you rotate it in &lt;15 minutes without breaking 10 unrelated services?</text>
+  <rect x="84" y="562" width="654" height="206" rx="12" fill="#F0FDF4" stroke="#86EFAC" stroke-width="2"/>
+  <text x="102" y="593" class="sans" font-size="19.5" font-weight="800" fill="#166534" text-anchor="start">Defense: Immutable Pins &amp; Short-Lived OIDC Tokens</text>
+  <text x="102" y="620" class="sans" font-size="15.2" font-weight="500" fill="#334155" text-anchor="start">• Pin third-party actions, images &amp; packages to verified 40-char commit SHAs.</text>
+  <text x="102" y="644" class="sans" font-size="15.9" font-weight="500" fill="#334155" text-anchor="start">• Set workflow permissions: contents: read and persist-credentials: false.</text>
+  <text x="102" y="668" class="sans" font-size="16.3" font-weight="500" fill="#334155" text-anchor="start">• Replace long-lived static secrets with &lt;15m job-scoped OIDC tokens and</text>
+  <text x="102" y="692" class="sans" font-size="17.5" font-weight="500" fill="#334155" text-anchor="start">  rehearse rotation on a disposable identity.</text>
+  <rect x="826" y="142" width="726" height="656" rx="16" fill="#FFFFFF" stroke="#D6D3C9" stroke-width="2" filter="url(#shadow)"/>
+  <path d="M828,158 a14,14 0 0 1 14,-14 h694 a14,14 0 0 1 14,14 v38 h-722 z" fill="#FFFBEB"/>
+  <line x1="826" y1="196" x2="1552" y2="196" stroke="#FCD34D" stroke-width="1.5"/>
+  <rect x="850" y="156" width="114" height="28" rx="14.0" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.5"/>
+  <text x="907.0" y="175.04" class="sans" font-size="15" font-weight="700" fill="#92400E" text-anchor="middle">§8 PRIVACY</text>
+  <text x="976" y="178" class="sans" font-size="24" font-weight="800" fill="#92400E" text-anchor="start">Toxic Data Sprawl (Bruce Schneier)</text>
+  <rect x="994" y="214" width="390" height="74" rx="12" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="2"/>
+  <text x="1012" y="245" class="sans" font-size="15.6" font-weight="800" fill="#991B1B" text-anchor="start">Raw User PII / Secret Logged &quot;Just in Case&quot;</text>
+  <text x="1012" y="272" class="sans" font-size="16" font-weight="500" fill="#334155" text-anchor="start">Ingested without redaction at entry</text>
+  <path d="M1104,370 v96 a85.0,14 0 0 0 170,0 v-96 z" fill="#F0F9FF" stroke="#7DD3FC" stroke-width="2"/>
+  <ellipse cx="1189.0" cy="370" rx="85.0" ry="14" fill="#F0F9FF" stroke="#7DD3FC" stroke-width="2"/>
+  <path d="M1104,392 a85.0,14 0 0 0 170,0" fill="none" stroke="#7DD3FC" stroke-width="1.5"/>
+  <text x="1189.0" y="414.0" class="sans" font-size="19" font-weight="800" fill="#075985" text-anchor="middle">Primary DB</text>
+  <text x="1189.0" y="438.0" class="sans" font-size="16" font-weight="600" fill="#334155" text-anchor="middle">users table</text>
+  <line x1="1189" y1="288" x2="1189" y2="352" stroke="#DC2626" stroke-width="2.8" marker-end="url(#arr-red)"/>
+  <rect x="860" y="316" width="208" height="96" rx="12" fill="#FFFBEB" stroke="#FCD34D" stroke-width="2"/>
+  <text x="878" y="347" class="sans" font-size="17.3" font-weight="800" fill="#92400E" text-anchor="start">1. App &amp; Trace Logs</text>
+  <text x="878" y="374" class="sans" font-size="15.5" font-weight="500" fill="#334155" text-anchor="start">CloudWatch / Datadog</text>
+  <rect x="1310" y="316" width="208" height="96" rx="12" fill="#FFFBEB" stroke="#FCD34D" stroke-width="2"/>
+  <text x="1328" y="347" class="sans" font-size="17.5" font-weight="800" fill="#92400E" text-anchor="start">2. Staging DB Dump</text>
+  <text x="1328" y="374" class="sans" font-size="15.5" font-weight="500" fill="#334155" text-anchor="start">Prod snapshot copy</text>
+  <rect x="860" y="456" width="208" height="96" rx="12" fill="#FFFBEB" stroke="#FCD34D" stroke-width="2"/>
+  <text x="878" y="487" class="sans" font-size="16.4" font-weight="800" fill="#92400E" text-anchor="start">3. S3 / Cold Backups</text>
+  <text x="878" y="514" class="sans" font-size="14.4" font-weight="500" fill="#334155" text-anchor="start">90-day bucket retention</text>
+  <rect x="1310" y="456" width="208" height="96" rx="12" fill="#FFFBEB" stroke="#FCD34D" stroke-width="2"/>
+  <text x="1328" y="487" class="sans" font-size="16.4" font-weight="800" fill="#92400E" text-anchor="start">4. Vector Embeddings</text>
+  <text x="1328" y="514" class="sans" font-size="15.5" font-weight="500" fill="#334155" text-anchor="start">RAG index chunks</text>
+  <line x1="1104" y1="392" x2="1072" y2="364" stroke="#B45309" stroke-width="2.5" marker-end="url(#arr-amber)"/>
+  <line x1="1274" y1="392" x2="1306" y2="364" stroke="#B45309" stroke-width="2.5" marker-end="url(#arr-amber)"/>
+  <line x1="1104" y1="444" x2="1072" y2="492" stroke="#B45309" stroke-width="2.5" marker-end="url(#arr-amber)"/>
+  <line x1="1274" y1="444" x2="1306" y2="492" stroke="#B45309" stroke-width="2.5" marker-end="url(#arr-amber)"/>
+  <rect x="862" y="578" width="654" height="190" rx="12" fill="#F0FDF4" stroke="#86EFAC" stroke-width="2"/>
+  <text x="880" y="609" class="sans" font-size="19.5" font-weight="800" fill="#166534" text-anchor="start">Why &quot;DELETE FROM users WHERE id = 42&quot; Fails Retention</text>
+  <text x="880" y="636" class="sans" font-size="17.3" font-weight="500" fill="#334155" text-anchor="start">• Primary row disappears, while 4 unindexed copies remain breachable</text>
+  <text x="880" y="660" class="sans" font-size="17.5" font-weight="500" fill="#334155" text-anchor="start">  (and a disaster restore can resurrect expired records!).</text>
+  <text x="880" y="684" class="sans" font-size="16.8" font-weight="500" fill="#334155" text-anchor="start">• Fix: Ask &#x27;What would we lose if we never stored this?&#x27; — drop/redact</text>
+  <text x="880" y="708" class="sans" font-size="17.5" font-weight="500" fill="#334155" text-anchor="start">  at entry and test deletion + restore against derived stores.</text>
+  <rect x="48" y="822" width="1504" height="50" rx="10" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.8"/>
+  <text x="800" y="854" class="sans" font-size="19" font-weight="700" fill="#0F172A" text-anchor="middle">Pin build inputs by immutable digest, scope credentials to minutes, and never collect PII without a purge path</text>
+</svg>

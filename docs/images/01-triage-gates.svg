@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" role="img" aria-label="The 4 Triage Gates of Engineering Review">
+  <defs>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Helvetica, Arial, sans-serif; }
+      .mono { font-family: "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace; }
+    </style>
+    <filter id="shadow" x="-4%" y="-4%" width="108%" height="110%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#334155"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#15803D"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#0369A1"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#B45309"/>
+    </marker>
+  </defs>
+  <rect x="2" y="2" width="1596" height="896" rx="18" fill="#F8F7F2" stroke="#E2E0D8" stroke-width="2"/>
+  <text x="800" y="62" class="sans" font-size="40" font-weight="800" fill="#0F172A" text-anchor="middle" letter-spacing="-0.02em">The 4 Triage Gates of Engineering Review</text>
+  <text x="800" y="98" class="sans" font-size="21" font-weight="500" fill="#64748B" text-anchor="middle">Run top-to-bottom: failing Gate 1 still checks Gate 2, then collapses bloat before Gates 3 &amp; 4</text>
+  <line x1="48" y1="118" x2="1552" y2="118" stroke="#E2E0D8" stroke-width="2"/>
+  <rect x="48" y="146" width="492" height="128" rx="12" fill="#FFFFFF" stroke="#D6D3C9" stroke-width="2" filter="url(#shadow)"/>
+  <circle cx="82" cy="180" r="17" fill="#DC2626" />
+  <text x="82" y="186" class="sans" font-size="18" font-weight="800" fill="#FFFFFF" text-anchor="middle">1</text>
+  <text x="110" y="186" class="sans" font-size="19.5" font-weight="800" fill="#991B1B" text-anchor="start">Gate 1 · Premise &amp; Compactness (P0–P1)</text>
+  <text x="70" y="218" class="sans" font-size="17.5" font-weight="500" fill="#334155" text-anchor="start">Should this exist? Can 400 lines of wrappers</text>
+  <text x="70" y="243" class="sans" font-size="17.5" font-weight="500" fill="#334155" text-anchor="start">collapse into 30 direct lines or a data table?</text>
+  <line x1="540" y1="210.0" x2="575" y2="210.0" stroke="#FCA5A5" stroke-width="2.5" stroke-dasharray="5,4"/>
+  <polygon points="575,152 1025,152 990,268 610,268" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="3" filter="url(#shadow)"/>
+  <text x="800.0" y="200" class="sans" font-size="16" font-weight="800" fill="#991B1B" text-anchor="middle">GATE 1</text>
+  <rect x="711" y="214" width="177" height="30" rx="15.0" fill="#FFFFFF" stroke="#D6D3C9" stroke-width="1.5"/>
+  <text x="799.5" y="234.4" class="sans" font-size="15" font-weight="700" fill="#0F172A" text-anchor="middle">400 LOC -&gt; 30 LOC</text>
+  <rect x="48" y="304" width="492" height="128" rx="12" fill="#FFFFFF" stroke="#D6D3C9" stroke-width="2" filter="url(#shadow)"/>
+  <circle cx="82" cy="338" r="17" fill="#B45309" />
+  <text x="82" y="344" class="sans" font-size="18" font-weight="800" fill="#FFFFFF" text-anchor="middle">2</text>
+  <text x="110" y="344" class="sans" font-size="18.7" font-weight="800" fill="#92400E" text-anchor="start">Gate 2 · Irreversible Harm &amp; Trust (P0–P1)</text>
+  <text x="70" y="376" class="sans" font-size="17.5" font-weight="500" fill="#334155" text-anchor="start">ALWAYS run even if Gate 1 fails: a rewrite</text>
+  <text x="70" y="401" class="sans" font-size="17.5" font-weight="500" fill="#334155" text-anchor="start">can still delete data or leak tenant authority.</text>
+  <line x1="540" y1="368.0" x2="610" y2="368.0" stroke="#FCD34D" stroke-width="2.5" stroke-dasharray="5,4"/>
+  <polygon points="610,310 990,310 960,426 640,426" fill="#FFFBEB" stroke="#FCD34D" stroke-width="3" filter="url(#shadow)"/>
+  <text x="800.0" y="358" class="sans" font-size="16" font-weight="800" fill="#92400E" text-anchor="middle">GATE 2</text>
+  <rect x="693" y="372" width="213" height="30" rx="15.0" fill="#FFFFFF" stroke="#D6D3C9" stroke-width="1.5"/>
+  <text x="799.5" y="392.4" class="sans" font-size="15" font-weight="700" fill="#0F172A" text-anchor="middle">Data · Auth · Rollout</text>
+  <rect x="48" y="500" width="492" height="128" rx="12" fill="#FFFFFF" stroke="#D6D3C9" stroke-width="2" filter="url(#shadow)"/>
+  <circle cx="82" cy="534" r="17" fill="#0369A1" />
+  <text x="82" y="540" class="sans" font-size="18" font-weight="800" fill="#FFFFFF" text-anchor="middle">3</text>
+  <text x="110" y="540" class="sans" font-size="16.0" font-weight="800" fill="#075985" text-anchor="start">Gate 3 · Contracts, Faults &amp; Verification (P1–P2)</text>
+  <text x="70" y="572" class="sans" font-size="17.5" font-weight="500" fill="#334155" text-anchor="start">Once compact: does it survive SIGKILL, races,</text>
+  <text x="70" y="597" class="sans" font-size="17.5" font-weight="500" fill="#334155" text-anchor="start">cancellation, replay, and mutation probes?</text>
+  <line x1="540" y1="564.0" x2="648" y2="564.0" stroke="#7DD3FC" stroke-width="2.5" stroke-dasharray="5,4"/>
+  <polygon points="648,506 952,506 925,622 675,622" fill="#F0F9FF" stroke="#7DD3FC" stroke-width="3" filter="url(#shadow)"/>
+  <text x="800.0" y="554" class="sans" font-size="16" font-weight="800" fill="#075985" text-anchor="middle">GATE 3</text>
+  <rect x="684" y="568" width="231" height="30" rx="15.0" fill="#FFFFFF" stroke="#D6D3C9" stroke-width="1.5"/>
+  <text x="799.5" y="588.4" class="sans" font-size="15" font-weight="700" fill="#0F172A" text-anchor="middle">Crash · Replay · Mutant</text>
+  <rect x="48" y="658" width="492" height="128" rx="12" fill="#FFFFFF" stroke="#D6D3C9" stroke-width="2" filter="url(#shadow)"/>
+  <circle cx="82" cy="692" r="17" fill="#15803D" />
+  <text x="82" y="698" class="sans" font-size="18" font-weight="800" fill="#FFFFFF" text-anchor="middle">4</text>
+  <text x="110" y="698" class="sans" font-size="19.1" font-weight="800" fill="#166534" text-anchor="start">Gate 4 · Throughput, Scale &amp; Cost (P2–P3)</text>
+  <text x="70" y="730" class="sans" font-size="17.5" font-weight="500" fill="#334155" text-anchor="start">Once compact &amp; sound: where do queues hit the</text>
+  <text x="70" y="755" class="sans" font-size="17.5" font-weight="500" fill="#334155" text-anchor="start">utilization knee, hot keys skew, or bills climb?</text>
+  <line x1="540" y1="722.0" x2="680" y2="722.0" stroke="#86EFAC" stroke-width="2.5" stroke-dasharray="5,4"/>
+  <polygon points="680,664 920,664 895,780 705,780" fill="#F0FDF4" stroke="#86EFAC" stroke-width="3" filter="url(#shadow)"/>
+  <text x="800.0" y="712" class="sans" font-size="16" font-weight="800" fill="#166534" text-anchor="middle">GATE 4</text>
+  <rect x="698" y="726" width="204" height="30" rx="15.0" fill="#FFFFFF" stroke="#D6D3C9" stroke-width="1.5"/>
+  <text x="800.0" y="746.4" class="sans" font-size="15" font-weight="700" fill="#0F172A" text-anchor="middle">L = λW · 1/(1−ρ) · $</text>
+  <line x1="800" y1="270" x2="800" y2="306" stroke="#B45309" stroke-width="3.5" marker-end="url(#arr-amber)"/>
+  <rect x="1065" y="224" width="196" height="32" rx="16.0" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.5"/>
+  <text x="1163.0" y="245.76" class="sans" font-size="16" font-weight="700" fill="#92400E" text-anchor="middle">Never skip Gate 2!</text>
+  <text x="1065" y="278" class="sans" font-size="17.5" font-weight="500" fill="#92400E" text-anchor="start">Rewriting 400 lines into 30 can</text>
+  <text x="1065" y="302" class="sans" font-size="17.5" font-weight="500" fill="#92400E" text-anchor="start">preserve the exact same DROP</text>
+  <text x="1065" y="326" class="sans" font-size="17.5" font-weight="500" fill="#92400E" text-anchor="start">TABLE or Confused Deputy bug.</text>
+  <line x1="1055" y1="240" x2="1002" y2="340" stroke="#B45309" stroke-width="2.5" stroke-dasharray="5,4" marker-end="url(#arr-amber)"/>
+  <line x1="600" y1="466" x2="1045" y2="466" stroke="#DC2626" stroke-width="3.5" stroke-dasharray="10,6"/>
+  <line x1="965" y1="466" x2="1055" y2="466" stroke="#DC2626" stroke-width="4" marker-end="url(#arr-red)"/>
+  <rect x="1065" y="404" width="482" height="134" rx="12" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="2"/>
+  <text x="1083" y="435" class="sans" font-size="20" font-weight="800" fill="#991B1B" text-anchor="start">STOP IF GATE 1 FAILED</text>
+  <text x="1083" y="462" class="sans" font-size="17.5" font-weight="500" fill="#334155" text-anchor="start">Collapse or delete bloat right here — AFTER</text>
+  <text x="1083" y="486" class="sans" font-size="17.5" font-weight="500" fill="#334155" text-anchor="start">checking Gate 2 harm, BEFORE tuning retries,</text>
+  <text x="1083" y="510" class="sans" font-size="17.5" font-weight="500" fill="#334155" text-anchor="start">locks, or cache TTLs in Gates 3 &amp; 4.</text>
+  <line x1="800" y1="624" x2="800" y2="660" stroke="#0369A1" stroke-width="3" marker-end="url(#arr-blue)"/>
+  <rect x="48" y="822" width="1504" height="50" rx="10" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.8"/>
+  <text x="800" y="854" class="sans" font-size="19" font-weight="700" fill="#0F172A" text-anchor="middle">Triage rule: Premise (Gate 1) + Harm (Gate 2) first -&gt; Collapse bloat -&gt; Faults (Gate 3) -&gt; Scale (Gate 4)</text>
+</svg>

@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" role="img" aria-label="Performance Deep Dive: Critical Path, Skew &amp; Cold-Start Waste">
+  <defs>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Helvetica, Arial, sans-serif; }
+      .mono { font-family: "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace; }
+    </style>
+    <filter id="shadow" x="-4%" y="-4%" width="108%" height="110%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#334155"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#15803D"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#0369A1"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#B45309"/>
+    </marker>
+  </defs>
+  <rect x="2" y="2" width="1596" height="896" rx="18" fill="#F8F7F2" stroke="#E2E0D8" stroke-width="2"/>
+  <text x="800" y="62" class="sans" font-size="40" font-weight="800" fill="#0F172A" text-anchor="middle" letter-spacing="-0.02em">Performance Deep Dive: Critical Path, Skew &amp; Cold-Start Waste</text>
+  <text x="800" y="98" class="sans" font-size="21" font-weight="500" fill="#64748B" text-anchor="middle">Wall-clock time is set by the slowest straggler shard and non-data control-plane setup</text>
+  <line x1="48" y1="118" x2="1552" y2="118" stroke="#E2E0D8" stroke-width="2"/>
+  <rect x="48" y="142" width="1504" height="366" rx="16" fill="#FFFFFF" stroke="#D6D3C9" stroke-width="2" filter="url(#shadow)"/>
+  <path d="M50,158 a14,14 0 0 1 14,-14 h1472 a14,14 0 0 1 14,14 v38 h-1500 z" fill="#F0F9FF"/>
+  <line x1="48" y1="196" x2="1552" y2="196" stroke="#7DD3FC" stroke-width="1.5"/>
+  <rect x="72" y="156" width="114" height="28" rx="14.0" fill="#F0F9FF" stroke="#7DD3FC" stroke-width="1.5"/>
+  <text x="129.0" y="175.04" class="sans" font-size="15" font-weight="700" fill="#075985" text-anchor="middle">WALL-CLOCK</text>
+  <text x="198" y="178" class="sans" font-size="24" font-weight="800" fill="#075985" text-anchor="start">Critical Path &amp; Hot-Key Straggler Skew (Amdahl&#x27;s Law)</text>
+  <text x="324" y="249" class="sans" font-size="18.5" font-weight="700" fill="#0F172A" text-anchor="end">Worker 1 (normal keys)</text>
+  <rect x="340" y="224" width="56" height="36" rx="6" fill="#7DD3FC"/>
+  <text x="368.0" y="248" class="sans" font-size="16" font-weight="800" fill="#0F172A" text-anchor="middle">30s</text>
+  <line x1="404" y1="242" x2="1295" y2="242" stroke="#94A3B8" stroke-width="2" stroke-dasharray="6,5"/>
+  <text x="849.5" y="237" class="sans" font-size="16" font-weight="600" fill="#64748B" text-anchor="middle">Idle 8m 00s waiting for barrier</text>
+  <text x="324" y="301" class="sans" font-size="18.5" font-weight="700" fill="#0F172A" text-anchor="end">Worker 2 (normal keys)</text>
+  <rect x="340" y="276" width="60" height="36" rx="6" fill="#7DD3FC"/>
+  <text x="370.0" y="300" class="sans" font-size="16" font-weight="800" fill="#0F172A" text-anchor="middle">32s</text>
+  <line x1="408" y1="294" x2="1295" y2="294" stroke="#94A3B8" stroke-width="2" stroke-dasharray="6,5"/>
+  <text x="851.5" y="289" class="sans" font-size="16" font-weight="600" fill="#64748B" text-anchor="middle">Idle 7m 58s waiting for barrier</text>
+  <text x="324" y="353" class="sans" font-size="18.5" font-weight="700" fill="#0F172A" text-anchor="end">Worker 3 (normal keys)</text>
+  <rect x="340" y="328" width="54" height="36" rx="6" fill="#7DD3FC"/>
+  <text x="367.0" y="352" class="sans" font-size="16" font-weight="800" fill="#0F172A" text-anchor="middle">28s</text>
+  <line x1="402" y1="346" x2="1295" y2="346" stroke="#94A3B8" stroke-width="2" stroke-dasharray="6,5"/>
+  <text x="848.5" y="341" class="sans" font-size="16" font-weight="600" fill="#64748B" text-anchor="middle">Idle 8m 02s waiting for barrier</text>
+  <text x="324" y="407" class="sans" font-size="18.5" font-weight="700" fill="#0F172A" text-anchor="end">Worker 4 (NULL / Hot Key!)</text>
+  <rect x="340" y="382" width="963" height="36" rx="6" fill="#FCA5A5"/>
+  <text x="821.5" y="406" class="sans" font-size="17.5" font-weight="800" fill="#0F172A" text-anchor="middle">8m 30s — 15% of all rows hit 1 executor (Sets total wall-clock!)</text>
+  <line x1="1303" y1="210" x2="1303" y2="434" stroke="#0F172A" stroke-width="3" stroke-dasharray="7,4"/>
+  <rect x="1225" y="176" width="145" height="28" rx="14.0" fill="#1E293B" stroke="#334155" stroke-width="1.5"/>
+  <text x="1297.5" y="195.04" class="sans" font-size="14.5" font-weight="700" fill="#F8FAFC" text-anchor="middle">Commit Barrier</text>
+  <line x1="340" y1="444" x2="1360" y2="444" stroke="#0F172A" stroke-width="2"/>
+  <line x1="340" y1="444" x2="340" y2="452" stroke="#0F172A" stroke-width="2"/>
+  <text x="340" y="474" class="sans" font-size="16" font-weight="700" fill="#334155" text-anchor="middle">0m</text>
+  <line x1="453" y1="444" x2="453" y2="452" stroke="#0F172A" stroke-width="2"/>
+  <text x="453" y="474" class="sans" font-size="16" font-weight="700" fill="#334155" text-anchor="middle">1m</text>
+  <line x1="566" y1="444" x2="566" y2="452" stroke="#0F172A" stroke-width="2"/>
+  <text x="566" y="474" class="sans" font-size="16" font-weight="700" fill="#334155" text-anchor="middle">2m</text>
+  <line x1="680" y1="444" x2="680" y2="452" stroke="#0F172A" stroke-width="2"/>
+  <text x="680" y="474" class="sans" font-size="16" font-weight="700" fill="#334155" text-anchor="middle">3m</text>
+  <line x1="793" y1="444" x2="793" y2="452" stroke="#0F172A" stroke-width="2"/>
+  <text x="793" y="474" class="sans" font-size="16" font-weight="700" fill="#334155" text-anchor="middle">4m</text>
+  <line x1="906" y1="444" x2="906" y2="452" stroke="#0F172A" stroke-width="2"/>
+  <text x="906" y="474" class="sans" font-size="16" font-weight="700" fill="#334155" text-anchor="middle">5m</text>
+  <line x1="1020" y1="444" x2="1020" y2="452" stroke="#0F172A" stroke-width="2"/>
+  <text x="1020" y="474" class="sans" font-size="16" font-weight="700" fill="#334155" text-anchor="middle">6m</text>
+  <line x1="1133" y1="444" x2="1133" y2="452" stroke="#0F172A" stroke-width="2"/>
+  <text x="1133" y="474" class="sans" font-size="16" font-weight="700" fill="#334155" text-anchor="middle">7m</text>
+  <line x1="1246" y1="444" x2="1246" y2="452" stroke="#0F172A" stroke-width="2"/>
+  <text x="1246" y="474" class="sans" font-size="16" font-weight="700" fill="#334155" text-anchor="middle">8m</text>
+  <line x1="1360" y1="444" x2="1360" y2="452" stroke="#0F172A" stroke-width="2"/>
+  <text x="1360" y="474" class="sans" font-size="16" font-weight="700" fill="#334155" text-anchor="middle">9m</text>
+  <text x="1450" y="314" class="sans" font-size="18" font-weight="800" fill="#991B1B" text-anchor="middle">Doubling nodes</text>
+  <text x="1450" y="338" class="sans" font-size="18" font-weight="800" fill="#991B1B" text-anchor="middle">saves 0 seconds!</text>
+  <text x="1450" y="370" class="sans" font-size="17" font-weight="700" fill="#166534" text-anchor="middle">Filter NULLs &amp;</text>
+  <text x="1450" y="392" class="sans" font-size="17" font-weight="700" fill="#166534" text-anchor="middle">salt hot keys.</text>
+  <rect x="48" y="534" width="1504" height="266" rx="16" fill="#FFFFFF" stroke="#D6D3C9" stroke-width="2" filter="url(#shadow)"/>
+  <path d="M50,550 a14,14 0 0 1 14,-14 h1472 a14,14 0 0 1 14,14 v38 h-1500 z" fill="#FFFBEB"/>
+  <line x1="48" y1="588" x2="1552" y2="588" stroke="#FCD34D" stroke-width="1.5"/>
+  <rect x="72" y="548" width="132" height="28" rx="14.0" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.5"/>
+  <text x="138.0" y="567.04" class="sans" font-size="15" font-weight="700" fill="#92400E" text-anchor="middle">92% NON-DATA</text>
+  <text x="216" y="570" class="sans" font-size="24" font-weight="800" fill="#92400E" text-anchor="start">Cold-Start &amp; Control-Plane Overhead (12-Minute Batch Window)</text>
+  <rect x="84" y="636" width="571" height="76" rx="8" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="2"/>
+  <text x="369.5" y="681" class="sans" font-size="20" font-weight="800" fill="#991B1B" text-anchor="middle">18× Ephemeral Cluster Spin-Up (7m · 58%)</text>
+  <rect x="655" y="636" width="326" height="76" rx="8" fill="#FFFBEB" stroke="#FCD34D" stroke-width="2"/>
+  <text x="818.0" y="681" class="sans" font-size="18.5" font-weight="800" fill="#92400E" text-anchor="middle">Bucket List &amp; Footer Probes (4m)</text>
+  <rect x="981" y="636" width="83" height="76" rx="8" fill="#F0FDF4" stroke="#86EFAC" stroke-width="2"/>
+  <text x="1022.5" y="670" class="sans" font-size="17" font-weight="800" fill="#166534" text-anchor="middle">I/O</text>
+  <text x="1022.5" y="694" class="sans" font-size="16" font-weight="800" fill="#166534" text-anchor="middle">(1m)</text>
+  <rect x="1096" y="610" width="424" height="158" rx="12" fill="#F0FDF4" stroke="#86EFAC" stroke-width="2"/>
+  <text x="1114" y="641" class="sans" font-size="19" font-weight="800" fill="#166534" text-anchor="start">Fix: Collapse Phases &amp; Hoist Lists</text>
+  <text x="1114" y="668" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start">• Reuse 1 warm session across phases</text>
+  <text x="1114" y="691" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start">  instead of booting 18 clusters.</text>
+  <text x="1114" y="714" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start">• Hoist storage.list &amp; schema lookups</text>
+  <text x="1114" y="737" class="sans" font-size="17" font-weight="500" fill="#334155" text-anchor="start">  outside per-chunk inner loops.</text>
+  <rect x="48" y="822" width="1504" height="50" rx="10" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.8"/>
+  <text x="800" y="854" class="sans" font-size="19" font-weight="700" fill="#0F172A" text-anchor="middle">Profile critical path &amp; setup spans before tuning inner loops — 11m of 12m here moved zero data bytes</text>
+</svg>

@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" role="img" aria-label="Performance &amp; Economics: Work Amplification &amp; The Utilization Knee">
+  <defs>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Helvetica, Arial, sans-serif; }
+      .mono { font-family: "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace; }
+    </style>
+    <filter id="shadow" x="-4%" y="-4%" width="108%" height="110%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#334155"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#15803D"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#0369A1"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#B45309"/>
+    </marker>
+  </defs>
+  <rect x="2" y="2" width="1596" height="896" rx="18" fill="#F8F7F2" stroke="#E2E0D8" stroke-width="2"/>
+  <text x="800" y="62" class="sans" font-size="40" font-weight="800" fill="#0F172A" text-anchor="middle" letter-spacing="-0.02em">Performance &amp; Economics: Work Amplification &amp; The Utilization Knee</text>
+  <text x="800" y="98" class="sans" font-size="21" font-weight="500" fill="#64748B" text-anchor="middle">Cut redundant byte movement first, and size online pools with queueing headroom for bursts &amp; failover</text>
+  <line x1="48" y1="118" x2="1552" y2="118" stroke="#E2E0D8" stroke-width="2"/>
+  <rect x="48" y="142" width="696" height="656" rx="16" fill="#FFFFFF" stroke="#D6D3C9" stroke-width="2" filter="url(#shadow)"/>
+  <path d="M50,158 a14,14 0 0 1 14,-14 h664 a14,14 0 0 1 14,14 v38 h-692 z" fill="#FFFBEB"/>
+  <line x1="48" y1="196" x2="744" y2="196" stroke="#FCD34D" stroke-width="1.5"/>
+  <rect x="72" y="156" width="168" height="28" rx="14.0" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.5"/>
+  <text x="156.0" y="175.04" class="sans" font-size="15" font-weight="700" fill="#92400E" text-anchor="middle">ZERO-WASTE RATIO</text>
+  <text x="252" y="178" class="sans" font-size="24" font-weight="800" fill="#92400E" text-anchor="start">Work Amplification: 400× Byte Waste</text>
+  <rect x="84" y="222" width="624" height="96" rx="12" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="2"/>
+  <text x="102" y="253" class="sans" font-size="20" font-weight="800" fill="#991B1B" text-anchor="start">200 GB Full Table Exported × 4 Regions = 800 GB Moved</text>
+  <text x="102" y="280" class="sans" font-size="17.5" font-weight="500" fill="#334155" text-anchor="start">Full cur + prev dumps copied &amp; shuffled across regions</text>
+  <text x="102" y="304" class="sans" font-size="17.5" font-weight="500" fill="#334155" text-anchor="start">even when 99% of rows did not change.</text>
+  <polygon points="126,342 662,342 574,492 214,492" fill="#FFFBEB" stroke="#B45309" stroke-width="2.5"/>
+  <text x="394" y="392" class="sans" font-size="21" font-weight="800" fill="#92400E" text-anchor="middle">800 GB Read, Replicated &amp; Shuffled</text>
+  <text x="394" y="426" class="sans" font-size="18" font-weight="600" fill="#334155" text-anchor="middle">(4 regions × 200 GB full snapshot)</text>
+  <text x="394" y="468" class="sans" font-size="19" font-weight="800" fill="#991B1B" text-anchor="middle">400 bytes moved per 1 useful byte!</text>
+  <line x1="394" y1="496" x2="394" y2="536" stroke="#15803D" stroke-width="3.5" marker-end="url(#arr-green)"/>
+  <rect x="254" y="542" width="280" height="56" rx="12" fill="#F0FDF4" stroke="#86EFAC" stroke-width="2.2"/>
+  <text x="394" y="577" class="sans" font-size="17.8" font-weight="800" fill="#166534" text-anchor="middle">2 GB Changed Rows (1% Delta)</text>
+  <rect x="84" y="622" width="624" height="148" rx="12" fill="#F0FDF4" stroke="#86EFAC" stroke-width="2"/>
+  <text x="102" y="653" class="sans" font-size="19.5" font-weight="800" fill="#166534" text-anchor="start">Data Gravity Fix: Diff Once at Source -&gt; 100× Less I/O</text>
+  <text x="102" y="680" class="sans" font-size="17.5" font-weight="500" fill="#334155" text-anchor="start">• Compute the 2 GB delta once in the source table log.</text>
+  <text x="102" y="704" class="sans" font-size="17.5" font-weight="500" fill="#334155" text-anchor="start">• Replicate 2 GB × 4 regions = 8 GB total instead of 800 GB.</text>
+  <text x="102" y="728" class="sans" font-size="17.5" font-weight="500" fill="#334155" text-anchor="start">• Preserves ordering &amp; cuts egress + shuffle spend by ~99%.</text>
+  <rect x="784" y="142" width="768" height="656" rx="16" fill="#FFFFFF" stroke="#D6D3C9" stroke-width="2" filter="url(#shadow)"/>
+  <path d="M786,158 a14,14 0 0 1 14,-14 h736 a14,14 0 0 1 14,14 v38 h-764 z" fill="#F0F9FF"/>
+  <line x1="784" y1="196" x2="1552" y2="196" stroke="#7DD3FC" stroke-width="1.5"/>
+  <rect x="808" y="156" width="123" height="28" rx="14.0" fill="#F0F9FF" stroke="#7DD3FC" stroke-width="1.5"/>
+  <text x="869.5" y="175.04" class="sans" font-size="15" font-weight="700" fill="#075985" text-anchor="middle">LINEAR AXIS</text>
+  <text x="943" y="178" class="sans" font-size="24" font-weight="800" fill="#075985" text-anchor="start">Utilization Knee: 1 / (1 − ρ) in M/M/1*</text>
+  <rect x="876" y="240" width="434.0" height="420" fill="#DCFCE7" opacity="0.65"/>
+  <rect x="1310.0" y="240" width="93.0" height="420" fill="#FEF3C7" opacity="0.75"/>
+  <rect x="1403.0" y="240" width="93.0" height="420" fill="#FEE2E2" opacity="0.80"/>
+  <line x1="876" y1="660.0" x2="1496" y2="660.0" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="4,4"/>
+  <text x="864" y="666.0" class="sans" font-size="16" font-weight="700" fill="#334155" text-anchor="end">1×</text>
+  <line x1="876" y1="637.9" x2="1496" y2="637.9" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="4,4"/>
+  <text x="864" y="643.8947368421053" class="sans" font-size="16" font-weight="700" fill="#334155" text-anchor="end">2×</text>
+  <line x1="876" y1="571.6" x2="1496" y2="571.6" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="4,4"/>
+  <text x="864" y="577.578947368421" class="sans" font-size="16" font-weight="700" fill="#334155" text-anchor="end">5×</text>
+  <line x1="876" y1="461.1" x2="1496" y2="461.1" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="4,4"/>
+  <text x="864" y="467.0526315789474" class="sans" font-size="16" font-weight="700" fill="#334155" text-anchor="end">10×</text>
+  <line x1="876" y1="350.5" x2="1496" y2="350.5" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="4,4"/>
+  <text x="864" y="356.5263157894737" class="sans" font-size="16" font-weight="700" fill="#334155" text-anchor="end">15×</text>
+  <line x1="876" y1="240.0" x2="1496" y2="240.0" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="4,4"/>
+  <text x="864" y="246.0" class="sans" font-size="16" font-weight="700" fill="#334155" text-anchor="end">20×</text>
+  <line x1="876.0" y1="240" x2="876.0" y2="660" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="876.0" y="686" class="sans" font-size="15.5" font-weight="700" fill="#334155" text-anchor="middle">0%</text>
+  <line x1="1031.0" y1="240" x2="1031.0" y2="660" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="1031.0" y="686" class="sans" font-size="15.5" font-weight="700" fill="#334155" text-anchor="middle">25%</text>
+  <line x1="1186.0" y1="240" x2="1186.0" y2="660" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="1186.0" y="686" class="sans" font-size="15.5" font-weight="700" fill="#334155" text-anchor="middle">50%</text>
+  <line x1="1310.0" y1="240" x2="1310.0" y2="660" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="1310.0" y="686" class="sans" font-size="15.5" font-weight="700" fill="#334155" text-anchor="middle">70%</text>
+  <line x1="1372.0" y1="240" x2="1372.0" y2="660" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="1372.0" y="686" class="sans" font-size="15.5" font-weight="700" fill="#334155" text-anchor="middle">80%</text>
+  <line x1="1434.0" y1="240" x2="1434.0" y2="660" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="1434.0" y="686" class="sans" font-size="15.5" font-weight="700" fill="#334155" text-anchor="middle">90%</text>
+  <line x1="1496.0" y1="240" x2="1496.0" y2="660" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="1496.0" y="686" class="sans" font-size="15.5" font-weight="700" fill="#334155" text-anchor="middle">100%</text>
+  <line x1="876" y1="240" x2="876" y2="660" stroke="#0F172A" stroke-width="2.5"/>
+  <line x1="876" y1="660" x2="1496" y2="660" stroke="#0F172A" stroke-width="2.5"/>
+  <polyline points="876.0,660.0 882.2,659.8 888.4,659.5 894.6,659.3 900.8,659.1 907.0,658.8 913.2,658.6 919.4,658.3 925.6,658.1 931.8,657.8 938.0,657.5 944.2,657.3 950.4,657.0 956.6,656.7 962.8,656.4 969.0,656.1 975.2,655.8 981.4,655.5 987.6,655.1 993.8,654.8 1000.0,654.5 1006.2,654.1 1012.4,653.8 1018.6,653.4 1024.8,653.0 1031.0,652.6 1037.2,652.2 1043.4,651.8 1049.6,651.4 1055.8,651.0 1062.0,650.5 1068.2,650.1 1074.4,649.6 1080.6,649.1 1086.8,648.6 1093.0,648.1 1099.2,647.6 1105.4,647.0 1111.6,646.5 1117.8,645.9 1124.0,645.3 1130.2,644.6 1136.4,644.0 1142.6,643.3 1148.8,642.6 1155.0,641.9 1161.2,641.2 1167.4,640.4 1173.6,639.6 1179.8,638.8 1186.0,637.9 1192.2,637.0 1198.4,636.1 1204.6,635.1 1210.8,634.1 1217.0,633.0 1223.2,631.9 1229.4,630.7 1235.6,629.5 1241.8,628.2 1248.0,626.8 1254.2,625.4 1260.4,623.9 1266.6,622.4 1272.8,620.7 1279.0,618.9 1285.2,617.1 1291.4,615.1 1297.6,613.0 1303.8,610.8 1310.0,608.4 1316.2,605.9 1322.4,603.2 1328.6,600.2 1334.8,597.1 1341.0,593.7 1347.2,590.0 1353.4,586.0 1359.6,581.6 1365.8,576.8 1372.0,571.6 1378.2,565.8 1384.4,559.3 1390.6,552.1 1396.8,543.9 1403.0,534.7 1409.2,524.2 1415.4,512.1 1421.6,497.9 1427.8,481.1 1434.0,461.1 1440.2,436.5 1446.4,405.8 1452.6,366.3 1458.8,313.7 1465.0,240.0" fill="none" stroke="#DC2626" stroke-width="4.5" stroke-linecap="round"/>
+  <circle cx="1186.0" cy="637.9" r="6" fill="#0F172A"/>
+  <text x="1180.0" y="623.8947368421053" class="sans" font-size="16.5" font-weight="800" fill="#0F172A" text-anchor="start">2.0×</text>
+  <circle cx="1310.0" cy="608.4" r="6" fill="#0F172A"/>
+  <text x="1292.0" y="594.421052631579" class="sans" font-size="16.5" font-weight="800" fill="#0F172A" text-anchor="start">3.3×</text>
+  <circle cx="1372.0" cy="571.6" r="6" fill="#0F172A"/>
+  <text x="1350.0" y="559.578947368421" class="sans" font-size="16.5" font-weight="800" fill="#0F172A" text-anchor="start">5.0×</text>
+  <circle cx="1434.0" cy="461.1" r="6" fill="#0F172A"/>
+  <text x="1408.0" y="451.05263157894734" class="sans" font-size="16.5" font-weight="800" fill="#0F172A" text-anchor="start">10×</text>
+  <circle cx="1465.0" cy="240.0" r="6" fill="#0F172A"/>
+  <text x="1429.0" y="252.0000000000004" class="sans" font-size="16.5" font-weight="800" fill="#0F172A" text-anchor="start">20×!</text>
+  <text x="1093.0" y="276" class="sans" font-size="18" font-weight="800" fill="#166534" text-anchor="middle">Safe Burst &amp; Failover Headroom</text>
+  <text x="1449.5" y="405" class="sans" font-size="17" font-weight="800" fill="#991B1B" text-anchor="middle">Queue</text>
+  <text x="1449.5" y="427" class="sans" font-size="17" font-weight="800" fill="#991B1B" text-anchor="middle">Explosion</text>
+  <text x="1186.0" y="716" class="sans" font-size="18" font-weight="700" fill="#0F172A" text-anchor="middle">Resource Utilization ρ (Linear 0% – 100% Scale)</text>
+  <text x="812" y="742" class="sans" font-size="15.2" font-weight="500" fill="#64748B" text-anchor="start">*M/M/1: Poisson arrivals, 1 server, exp. service, unbounded queue (response / service s).</text>
+  <text x="812" y="764" class="sans" font-size="16.1" font-weight="500" fill="#64748B" text-anchor="start">At 90% CPU, a 1-of-3 zone failover (+50% load) pushes ρ &gt; 1.0 into unbounded queues.</text>
+  <rect x="48" y="822" width="1504" height="50" rx="10" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.8"/>
+  <text x="800" y="854" class="sans" font-size="19" font-weight="700" fill="#0F172A" text-anchor="middle">Cut avoidable work first; never run interactive pools at 90% utilization where bursts &amp; failovers saturate</text>
+</svg>
